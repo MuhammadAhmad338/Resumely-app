@@ -1,8 +1,6 @@
 import 'dart:convert';
-
-import 'package:http/http.dart' as http;
-
 import '../models/cv_data.dart';
+import 'package:http/http.dart' as http;
 
 class ChatService {
   ChatService({
