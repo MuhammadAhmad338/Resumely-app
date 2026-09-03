@@ -8,7 +8,7 @@ import '../models/cv_template.dart';
 
 class PdfService {
   static Future<Uint8List> build(CvData data, CvTemplate template) async {
-    final fontData = await rootBundle.load('assets/fonts/Manrope.ttf');
+    final fontData = await rootBundle.load('assets/fonts/PlusJakartaSans.ttf');
     final font = pw.Font.ttf(fontData);
     final document = pw.Document(
       title: '${data.fullName} CV',

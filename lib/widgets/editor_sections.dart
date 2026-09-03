@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/cv_data.dart';
 import '../state/cv_controller.dart';
@@ -24,13 +25,13 @@ extension EditorSectionInfo on EditorSection {
     'Additional',
   ][index];
   IconData get icon => const [
-    Icons.person_outline,
-    Icons.notes,
-    Icons.work_outline,
-    Icons.school_outlined,
-    Icons.auto_awesome_outlined,
-    Icons.folder_outlined,
-    Icons.add_circle_outline,
+    LucideIcons.user,
+    LucideIcons.notebookText,
+    LucideIcons.briefcaseBusiness,
+    LucideIcons.graduationCap,
+    LucideIcons.sparkles,
+    LucideIcons.folderOpen,
+    LucideIcons.circlePlus,
   ][index];
 }
 
@@ -48,46 +49,11 @@ class EditorSections extends StatelessWidget {
     final data = controller.data;
     return ListView(
       key: PageStorageKey(section),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 110),
       children: [
-        Row(
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: Icon(
-                section.icon,
-                size: 21,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    section.label,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text(
-                    'Section ${section.index + 1} of ${EditorSection.values.length}',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Text(_description, style: TextStyle(color: Colors.grey.shade600)),
-        const SizedBox(height: 22),
+        _sectionHeader(context),
+        const SizedBox(height: 20),
         if (section == EditorSection.personal) ...[
           _field('Full name', data.fullName, (v) => data.fullName = v),
           _field(
@@ -187,6 +153,92 @@ class EditorSections extends StatelessWidget {
     'Highlight work that demonstrates your abilities.',
     'Round out your CV with credentials and languages.',
   ][section.index];
+
+  Widget _sectionHeader(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final progress = (section.index + 1) / EditorSection.values.length;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, Color(0xFFF6F4FF)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE7E4F3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: colors.primary,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: colors.primary.withValues(alpha: .2),
+                      blurRadius: 12,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Icon(section.icon, size: 22, color: Colors.white),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      section.label,
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'STEP ${section.index + 1} OF ${EditorSection.values.length}',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        letterSpacing: 1.1,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF777487),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                '${(progress * 100).round()}%',
+                style: TextStyle(
+                  color: colors.primary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 15),
+          Text(
+            _description,
+            style: const TextStyle(color: Color(0xFF666477), height: 1.45),
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 5,
+              backgroundColor: colors.primary.withValues(alpha: .1),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _field(
     String label,
@@ -297,31 +349,48 @@ class EditorSections extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 16),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      side: BorderSide(color: Colors.grey.shade200),
+      side: const BorderSide(color: Color(0xFFE7E5EE)),
     ),
     child: Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+          Container(
+            padding: const EdgeInsets.fromLTRB(13, 7, 7, 7),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF7F6FB),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Remove',
-                onPressed: () {
-                  remove();
-                  controller.changed();
-                },
-                icon: const Icon(Icons.delete_outline),
-              ),
-            ],
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Remove',
+                  onPressed: () {
+                    remove();
+                    controller.changed();
+                  },
+                  color: const Color(0xFF9A5962),
+                  icon: const Icon(LucideIcons.trash2, size: 20),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 16),
           ...children,
         ],
       ),
@@ -351,7 +420,7 @@ class EditorSections extends StatelessWidget {
                 setter(copy);
                 controller.changed();
               },
-              icon: const Icon(Icons.close),
+              icon: const Icon(LucideIcons.x),
             ),
           ],
         ),
@@ -359,15 +428,19 @@ class EditorSections extends StatelessWidget {
     ],
   );
 
-  Widget _addButton(String label, VoidCallback add) => Align(
-    alignment: Alignment.centerLeft,
+  Widget _addButton(String label, VoidCallback add) => SizedBox(
+    width: double.infinity,
     child: OutlinedButton.icon(
       onPressed: () {
         add();
         controller.changed();
       },
-      icon: const Icon(Icons.add),
+      icon: const Icon(LucideIcons.plus),
       label: Text(label),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(vertical: 14),
+      ),
     ),
   );
 

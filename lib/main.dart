@@ -17,27 +17,56 @@ class CvBuilderApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF635BFF);
-    const ink = Color(0xFF17172B);
-    final colors = ColorScheme.fromSeed(seedColor: seed, surface: Colors.white);
+    const seed = Color(0xFF5B4BE7);
+    const ink = Color(0xFF19182B);
+    const canvas = Color(0xFFF7F7FC);
+    final colors =
+        ColorScheme.fromSeed(
+          seedColor: seed,
+          brightness: Brightness.light,
+          surface: Colors.white,
+        ).copyWith(
+          primary: seed,
+          secondary: const Color(0xFF7967F2),
+          primaryContainer: const Color(0xFFECE9FF),
+          onPrimaryContainer: const Color(0xFF312783),
+          surfaceContainerLowest: Colors.white,
+          surfaceContainerLow: const Color(0xFFFAFAFE),
+          surfaceContainer: const Color(0xFFF1F0F8),
+          outline: const Color(0xFFDAD9E5),
+          outlineVariant: const Color(0xFFE9E8F0),
+        );
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'CV Builder',
+      title: 'Resumely',
       theme: ThemeData(
         colorScheme: colors,
-        fontFamily: 'Manrope',
+        fontFamily: 'PlusJakartaSans',
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF6F7FB),
-        textTheme: ThemeData.light().textTheme.apply(
-          fontFamily: 'Manrope',
-          bodyColor: ink,
-          displayColor: ink,
-        ),
+        scaffoldBackgroundColor: canvas,
+        textTheme: ThemeData.light().textTheme
+            .apply(bodyColor: ink, displayColor: ink)
+            .copyWith(
+              headlineSmall: const TextStyle(
+                fontSize: 23,
+                height: 1.2,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -.5,
+              ),
+              titleMedium: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
+              bodyMedium: const TextStyle(fontSize: 14, height: 1.5),
+            ),
         appBarTheme: const AppBarTheme(
           elevation: 0,
+          scrolledUnderElevation: 0,
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
           centerTitle: false,
           titleTextStyle: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'PlusJakartaSans',
             color: ink,
             fontSize: 19,
             fontWeight: FontWeight.w800,
@@ -45,43 +74,69 @@ class CvBuilderApp extends StatelessWidget {
         ),
         inputDecorationTheme: InputDecorationTheme(
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFFE1E3EC)),
+            borderRadius: BorderRadius.circular(15),
+            borderSide: const BorderSide(color: Color(0xFFE4E2EC)),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFFE1E3EC)),
+            borderRadius: BorderRadius.circular(15),
+            borderSide: const BorderSide(color: Color(0xFFE4E2EC)),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: seed, width: 1.6),
+            borderRadius: BorderRadius.circular(15),
+            borderSide: const BorderSide(color: seed, width: 1.8),
           ),
           filled: true,
           fillColor: Colors.white,
+          labelStyle: const TextStyle(color: Color(0xFF686679)),
+          hintStyle: const TextStyle(color: Color(0xFF9A98A8)),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
-            vertical: 15,
+            vertical: 16,
           ),
         ),
         cardTheme: CardThemeData(
-          elevation: 1,
-          shadowColor: Colors.black.withValues(alpha: .08),
+          elevation: 0,
           color: Colors.white,
           margin: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: Color(0xFFE9E8F0)),
           ),
         ),
-        navigationBarTheme: NavigationBarThemeData(
-          height: 70,
-          backgroundColor: Colors.white,
-          indicatorColor: seed.withValues(alpha: .14),
-          labelTextStyle: const WidgetStatePropertyAll(
-            TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
             ),
+            textStyle: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            foregroundColor: ink,
+            side: const BorderSide(color: Color(0xFFE1DFEA)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        iconButtonTheme: IconButtonThemeData(
+          style: IconButton.styleFrom(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        dividerTheme: const DividerThemeData(color: Color(0xFFE9E8F0)),
+        bottomSheetTheme: const BottomSheetThemeData(
+          backgroundColor: canvas,
+          surfaceTintColor: Colors.transparent,
+          showDragHandle: true,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
         ),
       ),

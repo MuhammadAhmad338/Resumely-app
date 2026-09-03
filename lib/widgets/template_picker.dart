@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/cv_template.dart';
 import '../state/cv_controller.dart';
@@ -23,19 +24,38 @@ class TemplatePicker extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.fromLTRB(22, 2, 22, 18),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(
-              'Choose a template',
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                LucideIcons.layoutTemplate,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
-            const SizedBox(height: 4),
-            const Text(
-              '21 layouts and color treatments. Your content stays unchanged.',
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Choose your look',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 3),
+                  const Text(
+                    '21 professional styles. Your content stays unchanged.',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF706E80)),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -45,9 +65,9 @@ class TemplatePicker extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: MediaQuery.sizeOf(context).width > 700 ? 4 : 2,
-            childAspectRatio: .8,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
+            childAspectRatio: .76,
+            crossAxisSpacing: 14,
+            mainAxisSpacing: 14,
           ),
           itemCount: cvTemplates.length,
           itemBuilder: (context, index) {
@@ -60,13 +80,23 @@ class TemplatePicker extends StatelessWidget {
                 Navigator.pop(context);
               },
               child: Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
+                  color: selected
+                      ? item.accent.withValues(alpha: .055)
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: selected ? item.accent : Colors.grey.shade300,
-                    width: selected ? 2.5 : 1,
+                    width: selected ? 2 : 1,
                   ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x0D17172B),
+                      blurRadius: 14,
+                      offset: Offset(0, 5),
+                    ),
+                  ],
                 ),
                 child: Column(
                   children: [
@@ -80,31 +110,7 @@ class TemplatePicker extends StatelessWidget {
                           ],
                         ),
                         padding: const EdgeInsets.all(10),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              height: 13,
-                              width: 75,
-                              color: item.accent,
-                            ),
-                            const SizedBox(height: 8),
-                            Container(height: 4, color: Colors.grey.shade300),
-                            const SizedBox(height: 12),
-                            Container(height: 5, width: 45, color: item.accent),
-                            const SizedBox(height: 5),
-                            ...List.generate(
-                              5,
-                              (_) => Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: Container(
-                                  height: 3,
-                                  color: Colors.grey.shade200,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                        child: _miniPreview(item),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -119,10 +125,18 @@ class TemplatePicker extends StatelessWidget {
                           ),
                         ),
                         if (selected)
-                          Icon(
-                            Icons.check_circle,
-                            size: 18,
-                            color: item.accent,
+                          Container(
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(
+                              color: item.accent,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              LucideIcons.check,
+                              size: 13,
+                              color: Colors.white,
+                            ),
                           ),
                       ],
                     ),
@@ -135,4 +149,52 @@ class TemplatePicker extends StatelessWidget {
       ),
     ],
   );
+
+  Widget _miniPreview(CvTemplate item) {
+    final modern = item.layout == TemplateLayout.modern;
+    final sidebar = item.layout == TemplateLayout.sidebar;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          height: modern ? 38 : 14,
+          width: modern ? double.infinity : 76,
+          color: item.accent,
+        ),
+        const SizedBox(height: 8),
+        Container(height: 4, color: Colors.grey.shade300),
+        const SizedBox(height: 12),
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (sidebar) ...[
+                Container(width: 30, color: item.accent.withValues(alpha: .14)),
+                const SizedBox(width: 7),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(height: 5, width: 45, color: item.accent),
+                    const SizedBox(height: 6),
+                    ...List.generate(
+                      6,
+                      (_) => Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Container(
+                          height: 3,
+                          color: Colors.grey.shade200,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

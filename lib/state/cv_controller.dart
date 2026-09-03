@@ -14,6 +14,8 @@ class CvController extends ChangeNotifier {
   CvTemplate template = cvTemplates.first;
   bool saving = false;
   DateTime? lastSaved;
+  final List<({bool user, String text})> coachMessages = [];
+  String coachDraft = '';
 
   Future<void> load() async {
     final result = await _storage.load();

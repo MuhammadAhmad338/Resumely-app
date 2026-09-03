@@ -37,12 +37,12 @@ class CvPreview extends StatelessWidget {
   );
 
   Widget _page() {
-    final serif = template.serif ? 'serif' : null;
-    final normal = TextStyle(
-      fontFamily: serif,
+    const appFont = 'PlusJakartaSans';
+    const normal = TextStyle(
+      fontFamily: appFont,
       fontSize: 12,
       height: 1.35,
-      color: const Color(0xFF25252B),
+      color: Color(0xFF25252B),
     );
     final main = <Widget>[
       if (data.summary.trim().isNotEmpty)
@@ -123,7 +123,7 @@ class CvPreview extends StatelessWidget {
                     Text(
                       data.fullName.isEmpty ? 'YOUR NAME' : data.fullName,
                       style: TextStyle(
-                        fontFamily: serif,
+                        fontFamily: appFont,
                         fontSize: 34,
                         height: 1,
                         fontWeight: FontWeight.w800,
@@ -136,7 +136,7 @@ class CvPreview extends StatelessWidget {
                     Text(
                       data.headline,
                       style: TextStyle(
-                        fontFamily: serif,
+                        fontFamily: appFont,
                         fontSize: 16,
                         color: template.layout == TemplateLayout.modern
                             ? Colors.white
@@ -148,7 +148,7 @@ class CvPreview extends StatelessWidget {
                       Text(
                         _contact,
                         style: TextStyle(
-                          fontFamily: serif,
+                          fontFamily: appFont,
                           fontSize: 10,
                           color: template.layout == TemplateLayout.modern
                               ? Colors.white70
