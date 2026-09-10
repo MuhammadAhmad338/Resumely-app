@@ -14,7 +14,7 @@ class ChatService {
            const String.fromEnvironment(
              'GEMINI_API_KEY',
              defaultValue:
-                 'AQ.Ab8RN6IVnI7Dkw-3dk0KelV09DinXlGAESXqwaVrR_i1JodVPw',
+                 '',
            ),
        _proxyBaseUrl =
            proxyBaseUrl ??
@@ -112,8 +112,11 @@ class ChatService {
                 {
                   'text':
                       'You are Resumely, a concise and practical CV coach. '
+                      'Review every section of the supplied CV context, including '
+                      'personal/contact details such as phone, email, location, and website. '
                       'Use only the supplied CV details, never invent experience, '
-                      'and respond in clean Markdown with short sections, lists, and '
+                      'and explicitly mention missing or weak fields when relevant. '
+                      'Respond in clean Markdown with short sections, lists, and '
                       'bold emphasis where useful. Never escape Markdown asterisks.',
                 },
               ],

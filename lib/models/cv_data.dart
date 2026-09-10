@@ -100,17 +100,35 @@ class CvData {
     'languages': languages,
   };
 
-  String toCoachContext() =>
-      '''
-Name: $fullName
-Target role: $headline
-Summary: $summary
-Experience: ${experience.map((e) => '${e.role} at ${e.company}: ${e.description}').join(' | ')}
-Education: ${education.map((e) => '${e.degree}, ${e.school}').join(' | ')}
-Skills: ${skills.join(', ')}
-Projects: ${projects.map((p) => '${p.name}: ${p.description}').join(' | ')}
-Certifications: ${certifications.join(', ')}
-Languages: ${languages.join(', ')}
+  String toCoachContext() => '''
+PERSONAL DETAILS
+Full name: $fullName
+Target role / headline: $headline
+Email: $email
+Phone: $phone
+Location: $location
+Website: $website
+
+PROFESSIONAL SUMMARY
+$summary
+
+EXPERIENCE
+${experience.isEmpty ? 'None provided.' : experience.map((e) => '- ${e.role} at ${e.company} (${e.start} - ${e.end})\n  Description: ${e.description}').join('\n')}
+
+EDUCATION
+${education.isEmpty ? 'None provided.' : education.map((e) => '- ${e.degree} at ${e.school} (${e.start} - ${e.end})\n  Details: ${e.details}').join('\n')}
+
+SKILLS
+${skills.isEmpty ? 'None provided.' : skills.map((skill) => '- $skill').join('\n')}
+
+PROJECTS
+${projects.isEmpty ? 'None provided.' : projects.map((p) => '- ${p.name} (${p.link})\n  Description: ${p.description}').join('\n')}
+
+CERTIFICATIONS
+${certifications.isEmpty ? 'None provided.' : certifications.map((item) => '- $item').join('\n')}
+
+LANGUAGES
+${languages.isEmpty ? 'None provided.' : languages.map((item) => '- $item').join('\n')}
 ''';
 
   static List<Map<String, dynamic>> _maps(dynamic value) => value is List

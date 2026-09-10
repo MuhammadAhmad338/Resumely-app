@@ -24,6 +24,18 @@ void main() {
     expect(bytes.length, greaterThan(1000));
   });
 
+  test('coach context includes all CV fields needed for review', () {
+    final cv = CvData.sample();
+    final context = cv.toCoachContext();
+
+    expect(context, contains('Phone: +1 555 0142'));
+    expect(context, contains('Email: alex@example.com'));
+    expect(context, contains('Location: San Francisco, CA'));
+    expect(context, contains('Website: alexmorgan.design'));
+    expect(context, contains('(2022 - Present)'));
+    expect(context, contains('BFA, Interaction Design at California College of the Arts'));
+  });
+
   test('coach sends CV context to Gemini and parses its response', () async {
     const testKey = 'test-api-key';
     final client = MockClient((request) async {
@@ -37,6 +49,7 @@ void main() {
       final payload = jsonDecode(request.body) as Map<String, dynamic>;
       expect(payload['system_instruction'], isA<Map>());
       expect(request.body, contains('Alex Morgan'));
+      expect(request.body, contains('+1 555 0142'));
       return http.Response(
         'data: ${jsonEncode({
           'candidates': [

@@ -1,8 +1,6 @@
 import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
-
 import '../models/cv_data.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class StorageService {
   static const _cvKey = 'cv_data_v1';
