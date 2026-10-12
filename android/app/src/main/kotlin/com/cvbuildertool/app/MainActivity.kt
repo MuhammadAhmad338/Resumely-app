@@ -1,4 +1,4 @@
-package com.cvbuilder.cv_builder_mobile
+package com.cvbuildertool.app
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -12,6 +12,16 @@ export GEMINI_API_KEY="your-new-key"
 flutter run --dart-define=GEMINI_API_KEY="$GEMINI_API_KEY"
 ```
 
+For a release build, you can build directly because the app has a configured
+fallback key. To override it in CI or locally, use the helper:
+
+```sh
+GEMINI_API_KEY="your-key" ./tool/build_release.sh apk
+```
+
+The direct-Gemini mode embeds the key in the compiled app. A server proxy is
+still recommended for a public production release.
+
 You can select another compatible model with
 `--dart-define=GEMINI_MODEL=gemini-3.7-flash`.
 

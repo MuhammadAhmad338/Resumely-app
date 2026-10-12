@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'screens/builder_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'state/cv_controller.dart';
+import 'services/onboarding_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -140,7 +142,63 @@ class CvBuilderApp extends StatelessWidget {
           ),
         ),
       ),
-      home: SplashScreen(destination: BuilderScreen(controller: controller)),
+      home: OnboardingWrapper(controller: controller),
     );
+  }
+}
+
+class OnboardingWrapper extends StatefulWidget {
+  const OnboardingWrapper({super.key, required this.controller});
+
+  final CvController controller;
+
+  @override
+  State<OnboardingWrapper> createState() => _OnboardingWrapperState();
+}
+
+class _OnboardingWrapperState extends State<OnboardingWrapper> {
+  bool _isLoading = true;
+  bool _hasSeenOnboarding = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkOnboardingStatus();
+  }
+
+  Future<void> _checkOnboardingStatus() async {
+    final hasSeen = await OnboardingService.hasSeenOnboarding();
+    if (mounted) {
+      setState(() {
+        _hasSeenOnboarding = hasSeen;
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _navigateToBuilder() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => BuilderScreen(controller: widget.controller),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(
+        backgroundColor: Color(0xFFF8F7FF),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_hasSeenOnboarding) {
+      return SplashScreen(
+        destination: BuilderScreen(controller: widget.controller),
+      );
+    }
+
+    return OnboardingScreen(onComplete: _navigateToBuilder);
   }
 }

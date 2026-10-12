@@ -14,7 +14,7 @@ class ChatService {
            const String.fromEnvironment(
              'GEMINI_API_KEY',
              defaultValue:
-                 '',
+                 'AQ.Ab8RN6K2Wq5CivwfvEQZv5E71Y0qs6UIlw_WU2T02Go5k0pklw',
            ),
        _proxyBaseUrl =
            proxyBaseUrl ??
