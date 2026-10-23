@@ -4,9 +4,11 @@ import 'screens/splash_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'state/cv_controller.dart';
 import 'services/onboarding_service.dart';
+import 'services/premium_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await PremiumService.initialize();
   final controller = CvController();
   await controller.load();
   runApp(CvBuilderApp(controller: controller));

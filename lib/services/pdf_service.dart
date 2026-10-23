@@ -15,11 +15,19 @@ class PdfService {
       author: data.fullName,
     );
     final accent = PdfColor.fromInt(template.accent.toARGB32());
+    final isModern = template.layout == TemplateLayout.modern;
+    final isSidebar = template.layout == TemplateLayout.sidebar;
+    final isMinimal = template.layout == TemplateLayout.minimal;
+    final isExecutive = template.layout == TemplateLayout.executive;
+    final isCreative = template.layout == TemplateLayout.creative;
+
+    final headingColor = isMinimal ? PdfColors.grey900 : accent;
+
     final heading = pw.TextStyle(
       fontSize: 10,
       fontWeight: pw.FontWeight.bold,
-      color: accent,
-      letterSpacing: 1.2,
+      color: headingColor,
+      letterSpacing: isExecutive ? 2.0 : 1.2,
     );
     final body = const pw.TextStyle(fontSize: 9, lineSpacing: 2);
 
@@ -28,12 +36,15 @@ class PdfService {
       return pw.Padding(
         padding: const pw.EdgeInsets.only(top: 14),
         child: pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          crossAxisAlignment: isExecutive
+              ? pw.CrossAxisAlignment.center
+              : pw.CrossAxisAlignment.start,
           children: [
             pw.Text(title.toUpperCase(), style: heading),
             pw.Container(
-              height: 1,
-              color: accent,
+              height: isMinimal ? 0.5 : 1,
+              width: isExecutive ? 80 : null,
+              color: isMinimal ? PdfColors.grey400 : accent,
               margin: const pw.EdgeInsets.only(top: 3, bottom: 7),
             ),
             ...children,
@@ -136,22 +147,41 @@ class PdfService {
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(34),
         build: (_) => [
+          // Header
           pw.Container(
-            color: template.layout == TemplateLayout.modern ? accent : null,
-            padding: template.layout == TemplateLayout.modern
+            color: isModern
+                ? accent
+                : isCreative
+                    ? PdfColor.fromInt(template.accent.withValues(alpha: 0.08).toARGB32())
+                    : null,
+            padding: isModern || isCreative
                 ? const pw.EdgeInsets.all(18)
                 : pw.EdgeInsets.zero,
+            decoration: isExecutive
+                ? pw.BoxDecoration(
+                    border: pw.Border(
+                      bottom: pw.BorderSide(color: accent, width: 2),
+                      top: pw.BorderSide(color: accent, width: 4),
+                    ),
+                  )
+                : null,
             child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              crossAxisAlignment: isExecutive
+                  ? pw.CrossAxisAlignment.center
+                  : pw.CrossAxisAlignment.start,
               children: [
+                if (isExecutive) pw.SizedBox(height: 6),
                 pw.Text(
                   data.fullName.isEmpty ? 'Your Name' : data.fullName,
                   style: pw.TextStyle(
-                    fontSize: 27,
+                    fontSize: isExecutive ? 24 : 27,
+                    letterSpacing: isExecutive ? 2.5 : 0,
                     fontWeight: pw.FontWeight.bold,
-                    color: template.layout == TemplateLayout.modern
+                    color: isModern
                         ? PdfColors.white
-                        : accent,
+                        : isMinimal
+                            ? PdfColors.grey900
+                            : accent,
                   ),
                 ),
                 pw.SizedBox(height: 3),
@@ -159,23 +189,35 @@ class PdfService {
                   data.headline,
                   style: pw.TextStyle(
                     fontSize: 12,
-                    color: template.layout == TemplateLayout.modern
+                    letterSpacing: isExecutive ? 1.0 : 0,
+                    color: isModern
                         ? PdfColors.white
-                        : PdfColors.grey700,
+                        : isMinimal
+                            ? PdfColors.grey700
+                            : PdfColors.grey800,
                   ),
                 ),
-                if (template.layout != TemplateLayout.sidebar)
+                if (!isSidebar)
                   pw.Padding(
                     padding: const pw.EdgeInsets.only(top: 7),
                     child: pw.Text(
                       _contact(data),
-                      style: const pw.TextStyle(fontSize: 8),
+                      textAlign: isExecutive
+                          ? pw.TextAlign.center
+                          : pw.TextAlign.left,
+                      style: pw.TextStyle(
+                        fontSize: 8,
+                        color: isModern ? PdfColors.white : PdfColors.grey700,
+                      ),
                     ),
                   ),
+                if (isExecutive) pw.SizedBox(height: 6),
               ],
             ),
           ),
-          if (template.layout == TemplateLayout.sidebar)
+
+          // Body
+          if (isSidebar)
             pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
@@ -185,6 +227,26 @@ class PdfService {
                   child: pw.Column(children: sideSections),
                 ),
                 pw.Expanded(child: pw.Column(children: mainSections)),
+              ],
+            )
+          else if (isCreative)
+            pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Expanded(
+                  flex: 6,
+                  child: pw.Column(children: mainSections),
+                ),
+                pw.SizedBox(width: 16),
+                pw.Container(
+                  width: 145,
+                  padding: const pw.EdgeInsets.all(10),
+                  decoration: pw.BoxDecoration(
+                    color: PdfColors.grey100,
+                    borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+                  ),
+                  child: pw.Column(children: sideSections),
+                ),
               ],
             )
           else ...[
@@ -225,6 +287,7 @@ class PdfService {
     data.location,
     data.website,
   ].where((e) => e.trim().isNotEmpty).join('  •  ');
+
   static String _dates(String start, String end) =>
       [start, end].where((e) => e.trim().isNotEmpty).join(' — ');
 }

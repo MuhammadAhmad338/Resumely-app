@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 
-enum TemplateLayout { classic, modern, sidebar }
+enum TemplateLayout {
+  classic,
+  modern,
+  sidebar,
+  minimal,
+  executive,
+  creative,
+}
 
 class CvTemplate {
   const CvTemplate(
@@ -9,15 +16,21 @@ class CvTemplate {
     this.accent,
     this.layout, {
     this.serif = false,
+    this.isPremium = false,
+    this.tag,
   });
+
   final String id;
   final String name;
   final Color accent;
   final TemplateLayout layout;
   final bool serif;
+  final bool isPremium;
+  final String? tag;
 }
 
 const cvTemplates = <CvTemplate>[
+  // ---- CLASSIC (FREE & PREMIUM) ----
   CvTemplate(
     'classic-navy',
     'Classic Navy',
@@ -68,6 +81,26 @@ const cvTemplates = <CvTemplate>[
     serif: true,
   ),
   CvTemplate(
+    'classic-gold-elite',
+    'Imperial Gold',
+    Color(0xFF9E782F),
+    TemplateLayout.classic,
+    serif: true,
+    isPremium: true,
+    tag: 'Elite',
+  ),
+  CvTemplate(
+    'classic-oxford',
+    'Oxford Academic',
+    Color(0xFF0C2340),
+    TemplateLayout.classic,
+    serif: true,
+    isPremium: true,
+    tag: 'Ivy League',
+  ),
+
+  // ---- MODERN (FREE & PREMIUM) ----
+  CvTemplate(
     'modern-blue',
     'Modern Blue',
     Color(0xFF2563EB),
@@ -110,6 +143,32 @@ const cvTemplates = <CvTemplate>[
     TemplateLayout.modern,
   ),
   CvTemplate(
+    'modern-cyber-neon',
+    'Cybertech Pro',
+    Color(0xFF0EA5E9),
+    TemplateLayout.modern,
+    isPremium: true,
+    tag: 'Tech',
+  ),
+  CvTemplate(
+    'modern-aurora',
+    'Aurora Gradient',
+    Color(0xFF6366F1),
+    TemplateLayout.modern,
+    isPremium: true,
+    tag: 'Popular',
+  ),
+  CvTemplate(
+    'modern-sunset',
+    'Silicon Sunset',
+    Color(0xFFEA580C),
+    TemplateLayout.modern,
+    isPremium: true,
+    tag: 'Design',
+  ),
+
+  // ---- SIDEBAR (FREE & PREMIUM) ----
+  CvTemplate(
     'sidebar-ocean',
     'Ocean Sidebar',
     Color(0xFF075985),
@@ -150,5 +209,77 @@ const cvTemplates = <CvTemplate>[
     'Graphite Sidebar',
     Color(0xFF27272A),
     TemplateLayout.sidebar,
+  ),
+  CvTemplate(
+    'sidebar-nordic-frost',
+    'Nordic Frost',
+    Color(0xFF0284C7),
+    TemplateLayout.sidebar,
+    isPremium: true,
+    tag: 'Clean',
+  ),
+  CvTemplate(
+    'sidebar-emerald-luxe',
+    'Emerald Royale',
+    Color(0xFF047857),
+    TemplateLayout.sidebar,
+    isPremium: true,
+    tag: 'VIP',
+  ),
+
+  // ---- NEW LAYOUT: MINIMAL (PREMIUM) ----
+  CvTemplate(
+    'minimal-swiss-mono',
+    'Swiss Monochrome',
+    Color(0xFF111827),
+    TemplateLayout.minimal,
+    isPremium: true,
+    tag: 'Minimal',
+  ),
+  CvTemplate(
+    'minimal-scandi-sand',
+    'Scandi Studio',
+    Color(0xFF78716C),
+    TemplateLayout.minimal,
+    isPremium: true,
+    tag: 'Artistic',
+  ),
+
+  // ---- NEW LAYOUT: EXECUTIVE (PREMIUM) ----
+  CvTemplate(
+    'executive-c-suite',
+    'C-Suite Executive',
+    Color(0xFF1E293B),
+    TemplateLayout.executive,
+    serif: true,
+    isPremium: true,
+    tag: 'Executive',
+  ),
+  CvTemplate(
+    'executive-wallstreet',
+    'Wall Street Premier',
+    Color(0xFF15294A),
+    TemplateLayout.executive,
+    serif: true,
+    isPremium: true,
+    tag: 'Finance',
+  ),
+
+  // ---- NEW LAYOUT: CREATIVE (PREMIUM) ----
+  CvTemplate(
+    'creative-studio-magenta',
+    'Creative Director',
+    Color(0xFFDB2777),
+    TemplateLayout.creative,
+    isPremium: true,
+    tag: 'Creative',
+  ),
+  CvTemplate(
+    'creative-tokyo-night',
+    'Tokyo Night',
+    Color(0xFF4F46E5),
+    TemplateLayout.creative,
+    isPremium: true,
+    tag: 'Modern',
   ),
 ];

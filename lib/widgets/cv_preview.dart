@@ -44,6 +44,7 @@ class CvPreview extends StatelessWidget {
       height: 1.35,
       color: Color(0xFF25252B),
     );
+
     final main = <Widget>[
       if (data.summary.trim().isNotEmpty)
         _section('Profile', [Text(data.summary, style: normal)]),
@@ -83,6 +84,7 @@ class CvPreview extends StatelessWidget {
               .toList(),
         ),
     ];
+
     final sidebar = <Widget>[
       _section('Contact', [Text(_contact, style: normal)]),
       if (data.skills.isNotEmpty)
@@ -96,6 +98,12 @@ class CvPreview extends StatelessWidget {
         _section('Languages', data.languages.map((e) => _bullet(e)).toList()),
     ];
 
+    final isModern = template.layout == TemplateLayout.modern;
+    final isSidebar = template.layout == TemplateLayout.sidebar;
+    final isMinimal = template.layout == TemplateLayout.minimal;
+    final isExecutive = template.layout == TemplateLayout.executive;
+    final isCreative = template.layout == TemplateLayout.creative;
+
     return Material(
       color: Colors.white,
       elevation: 10,
@@ -107,29 +115,48 @@ class CvPreview extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(44),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: isExecutive
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
             children: [
+              // Header
               Container(
                 width: double.infinity,
-                color: template.layout == TemplateLayout.modern
+                color: isModern
                     ? template.accent
-                    : null,
-                padding: template.layout == TemplateLayout.modern
-                    ? const EdgeInsets.all(24)
+                    : isCreative
+                        ? template.accent.withValues(alpha: 0.08)
+                        : null,
+                padding: isModern || isCreative
+                    ? const EdgeInsets.all(22)
                     : EdgeInsets.zero,
+                decoration: isExecutive
+                    ? BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: template.accent, width: 2),
+                          top: BorderSide(color: template.accent, width: 4),
+                        ),
+                      )
+                    : null,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: isExecutive
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
                   children: [
+                    if (isExecutive) const SizedBox(height: 10),
                     Text(
                       data.fullName.isEmpty ? 'YOUR NAME' : data.fullName,
                       style: TextStyle(
                         fontFamily: appFont,
-                        fontSize: 34,
-                        height: 1,
+                        fontSize: isExecutive ? 30 : 34,
+                        letterSpacing: isExecutive ? 3.0 : -0.5,
+                        height: 1.1,
                         fontWeight: FontWeight.w800,
-                        color: template.layout == TemplateLayout.modern
+                        color: isModern
                             ? Colors.white
-                            : template.accent,
+                            : isMinimal
+                                ? const Color(0xFF111827)
+                                : template.accent,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -137,30 +164,41 @@ class CvPreview extends StatelessWidget {
                       data.headline,
                       style: TextStyle(
                         fontFamily: appFont,
-                        fontSize: 16,
-                        color: template.layout == TemplateLayout.modern
+                        fontSize: isExecutive ? 14 : 16,
+                        letterSpacing: isExecutive ? 1.5 : 0,
+                        fontWeight: isExecutive
+                            ? FontWeight.w600
+                            : FontWeight.normal,
+                        color: isModern
                             ? Colors.white
-                            : Colors.grey.shade700,
+                            : isMinimal
+                                ? Colors.grey.shade600
+                                : Colors.grey.shade700,
                       ),
                     ),
-                    if (template.layout != TemplateLayout.sidebar) ...[
+                    if (!isSidebar) ...[
                       const SizedBox(height: 10),
                       Text(
                         _contact,
+                        textAlign:
+                            isExecutive ? TextAlign.center : TextAlign.start,
                         style: TextStyle(
                           fontFamily: appFont,
                           fontSize: 10,
-                          color: template.layout == TemplateLayout.modern
+                          color: isModern
                               ? Colors.white70
                               : Colors.grey.shade700,
                         ),
                       ),
                     ],
+                    if (isExecutive) const SizedBox(height: 10),
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
-              if (template.layout == TemplateLayout.sidebar)
+              const SizedBox(height: 12),
+
+              // Content layout
+              if (isSidebar)
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,10 +222,43 @@ class CvPreview extends StatelessWidget {
                     ],
                   ),
                 )
+              else if (isCreative)
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 6,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: main,
+                        ),
+                      ),
+                      const SizedBox(width: 20),
+                      Container(
+                        width: 170,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFBFBFE),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: template.accent.withValues(alpha: 0.15),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: sidebar,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
               else
                 Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: isExecutive
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
                     children: [...main, ...sidebar.skip(1)],
                   ),
                 ),
@@ -198,29 +269,39 @@ class CvPreview extends StatelessWidget {
     );
   }
 
-  Widget _section(String title, List<Widget> children) => Padding(
-    padding: const EdgeInsets.only(top: 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title.toUpperCase(),
-          style: TextStyle(
-            fontSize: 12,
-            letterSpacing: 1.5,
-            fontWeight: FontWeight.w800,
-            color: template.accent,
+  Widget _section(String title, List<Widget> children) {
+    final isMinimal = template.layout == TemplateLayout.minimal;
+    final isExecutive = template.layout == TemplateLayout.executive;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: isExecutive
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
+        children: [
+          Text(
+            title.toUpperCase(),
+            style: TextStyle(
+              fontSize: 12,
+              letterSpacing: isExecutive ? 2.5 : 1.5,
+              fontWeight: FontWeight.w800,
+              color: isMinimal ? const Color(0xFF111827) : template.accent,
+            ),
           ),
-        ),
-        Container(
-          height: 1.5,
-          margin: const EdgeInsets.only(top: 4, bottom: 9),
-          color: template.accent,
-        ),
-        ...children,
-      ],
-    ),
-  );
+          Container(
+            height: isMinimal ? 0.75 : 1.5,
+            width: isExecutive ? 120 : double.infinity,
+            margin: const EdgeInsets.only(top: 4, bottom: 9),
+            color: isMinimal
+                ? Colors.grey.shade400
+                : template.accent,
+          ),
+          ...children,
+        ],
+      ),
+    );
+  }
 
   Widget _entry(
     String title,
@@ -271,12 +352,14 @@ class CvPreview extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 4),
     child: Text('•  $value'),
   );
+
   String get _contact => [
     data.email,
     data.phone,
     data.location,
     data.website,
   ].where((e) => e.trim().isNotEmpty).join('   •   ');
+
   static String _dates(String start, String end) =>
       [start, end].where((e) => e.trim().isNotEmpty).join(' — ');
 }

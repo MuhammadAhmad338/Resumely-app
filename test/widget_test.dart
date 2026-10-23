@@ -4,24 +4,66 @@ import 'package:cv_builder_mobile/models/cv_data.dart';
 import 'package:cv_builder_mobile/models/cv_template.dart';
 import 'package:cv_builder_mobile/services/chat_service.dart';
 import 'package:cv_builder_mobile/services/pdf_service.dart';
+import 'package:cv_builder_mobile/services/premium_service.dart';
 import 'package:cv_builder_mobile/screens/builder_screen.dart';
 import 'package:cv_builder_mobile/screens/splash_screen.dart';
 import 'package:cv_builder_mobile/state/cv_controller.dart';
 import 'package:cv_builder_mobile/widgets/cv_preview.dart';
+import 'package:cv_builder_mobile/widgets/premium_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test('all 21 CV templates have unique ids', () {
-    expect(cvTemplates, hasLength(21));
-    expect(cvTemplates.map((e) => e.id).toSet(), hasLength(21));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
   });
 
-  test('PDF generation produces a document', () async {
-    final bytes = await PdfService.build(CvData.sample(), cvTemplates.first);
-    expect(bytes.length, greaterThan(1000));
+  test('all 34 CV templates have unique ids and include premium templates', () {
+    expect(cvTemplates, hasLength(34));
+    expect(cvTemplates.map((e) => e.id).toSet(), hasLength(34));
+    final premiumTemplates = cvTemplates.where((e) => e.isPremium).toList();
+    expect(premiumTemplates.length, 13);
+  });
+
+  test('premium service enforces 3 download limit and supports monthly & annual plans', () async {
+    expect(await PremiumService.isPremium(), isFalse);
+    expect(await PremiumService.getRemainingFreeDownloads(), 3);
+    expect(await PremiumService.canExport(isTemplatePremium: false), isTrue);
+    expect(await PremiumService.canExport(isTemplatePremium: true), isFalse);
+
+    // 1st download
+    await PremiumService.recordDownload();
+    expect(await PremiumService.getRemainingFreeDownloads(), 2);
+
+    // 2nd download
+    await PremiumService.recordDownload();
+    expect(await PremiumService.getRemainingFreeDownloads(), 1);
+
+    // 3rd download
+    await PremiumService.recordDownload();
+    expect(await PremiumService.getRemainingFreeDownloads(), 0);
+    expect(await PremiumService.canExport(isTemplatePremium: false), isFalse);
+
+    // Upgrade to monthly
+    await PremiumService.setPremium(true, plan: SubscriptionPlan.monthly);
+    expect(await PremiumService.isPremium(), isTrue);
+    expect(await PremiumService.getActivePlan(), SubscriptionPlan.monthly);
+    expect(await PremiumService.canExport(isTemplatePremium: true), isTrue);
+
+    // Switch to annual
+    await PremiumService.setPremium(true, plan: SubscriptionPlan.annual);
+    expect(await PremiumService.getActivePlan(), SubscriptionPlan.annual);
+  });
+
+  test('PDF generation produces a document for all template layouts', () async {
+    for (final layout in TemplateLayout.values) {
+      final template = cvTemplates.firstWhere((t) => t.layout == layout);
+      final bytes = await PdfService.build(CvData.sample(), template);
+      expect(bytes.length, greaterThan(1000), reason: template.name);
+    }
   });
 
   test('coach context includes all CV fields needed for review', () {
@@ -159,7 +201,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    for (final template in [cvTemplates[0], cvTemplates[7], cvTemplates[14]]) {
+    for (final template in [
+      cvTemplates[0], // Classic
+      cvTemplates[9], // Modern
+      cvTemplates[19], // Sidebar
+      cvTemplates[28], // Minimal
+      cvTemplates[30], // Executive
+      cvTemplates[32], // Creative
+    ]) {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -172,7 +221,46 @@ void main() {
     }
   });
 
-  testWidgets('redesigned builder fits a compact phone', (tester) async {
+  testWidgets('premium modal shows Monthly and Annual plans and allows selection', (
+    tester,
+  ) async {
+    final controller = CvController();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => PremiumModal.show(context, controller),
+              child: const Text('Open Modal'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open Modal'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Monthly'), findsOneWidget);
+    expect(find.text('Annual'), findsOneWidget);
+    expect(find.text('\$4.99'), findsOneWidget);
+    expect(find.text('\$29.99'), findsOneWidget);
+    expect(find.text('BEST VALUE'), findsOneWidget);
+
+    // Tap Monthly plan
+    await tester.tap(find.text('Monthly'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start Monthly Plan (\$4.99/mo)'), findsOneWidget);
+
+    // Tap Annual plan
+    await tester.tap(find.text('Annual'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start Annual Plan (\$29.99/yr)'), findsOneWidget);
+  });
+
+  testWidgets('redesigned builder fits a compact phone and shows quota badge', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -186,6 +274,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Personal'), findsWidgets);
+    expect(find.text('3 left'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Coach'));

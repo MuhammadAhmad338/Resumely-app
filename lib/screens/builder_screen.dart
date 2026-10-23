@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../services/pdf_service.dart';
 import '../state/cv_controller.dart';
 import '../widgets/coach_panel.dart';
 import '../widgets/cv_preview.dart';
 import '../widgets/editor_sections.dart';
 import '../widgets/template_picker.dart';
+import '../widgets/premium_modal.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class BuilderScreen extends StatefulWidget {
   const BuilderScreen({super.key, required this.controller});
@@ -26,6 +27,9 @@ class _BuilderScreenState extends State<BuilderScreen> {
       final width = MediaQuery.sizeOf(context).width;
       final wide = width >= 1100;
       final compact = width < 360;
+      final isPremium = widget.controller.isPremium;
+      final remaining = widget.controller.remainingDownloads;
+
       return Scaffold(
         appBar: AppBar(
           toolbarHeight: 68,
@@ -61,6 +65,36 @@ class _BuilderScreenState extends State<BuilderScreen> {
                 const SizedBox(width: 10),
                 const Text('Resumely'),
               ],
+              if (isPremium) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFFFB703), Color(0xFFFB8500)],
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(LucideIcons.crown, color: Colors.white, size: 11),
+                      SizedBox(width: 3),
+                      Text(
+                        'PRO',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               if (width >= 1300) ...[
                 const SizedBox(width: 12),
                 Icon(
@@ -83,6 +117,36 @@ class _BuilderScreenState extends State<BuilderScreen> {
             ],
           ),
           actions: [
+            // Pro upgrade or quota badge button
+            if (!isPremium)
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: ActionChip(
+                  avatar: const Icon(
+                    LucideIcons.crown,
+                    size: 14,
+                    color: Color(0xFFD97706),
+                  ),
+                  label: Text(
+                    remaining > 0 ? '$remaining left' : 'Upgrade',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF92400E),
+                    ),
+                  ),
+                  backgroundColor: const Color(0xFFFEF3C7),
+                  side: const BorderSide(color: Color(0xFFFDE68A)),
+                  onPressed: () => PremiumModal.show(
+                    context,
+                    widget.controller,
+                    reason: remaining == 0
+                        ? PremiumModalReason.downloadLimit
+                        : PremiumModalReason.general,
+                  ),
+                ),
+              ),
+
             if (wide)
               OutlinedButton.icon(
                 onPressed: () =>
@@ -102,19 +166,67 @@ class _BuilderScreenState extends State<BuilderScreen> {
               tooltip: 'Export CV',
               icon: const Icon(LucideIcons.share2),
               onSelected: _export,
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'pdf',
                   child: ListTile(
-                    leading: Icon(LucideIcons.fileDown),
-                    title: Text('Download / print PDF'),
+                    leading: const Icon(LucideIcons.fileDown),
+                    title: const Text('Download / print PDF'),
+                    trailing: !isPremium
+                        ? Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: remaining > 0
+                                  ? const Color(0xFFECE9FF)
+                                  : const Color(0xFFFEE2E2),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              remaining > 0 ? '$remaining free' : 'Limit',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: remaining > 0
+                                    ? const Color(0xFF5B4BE7)
+                                    : const Color(0xFFDC2626),
+                              ),
+                            ),
+                          )
+                        : null,
                   ),
                 ),
                 PopupMenuItem(
                   value: 'share',
                   child: ListTile(
-                    leading: Icon(LucideIcons.share2),
-                    title: Text('Share PDF'),
+                    leading: const Icon(LucideIcons.share2),
+                    title: const Text('Share PDF'),
+                    trailing: !isPremium
+                        ? Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: remaining > 0
+                                  ? const Color(0xFFECE9FF)
+                                  : const Color(0xFFFEE2E2),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              remaining > 0 ? '$remaining free' : 'Limit',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: remaining > 0
+                                    ? const Color(0xFF5B4BE7)
+                                    : const Color(0xFFDC2626),
+                              ),
+                            ),
+                          )
+                        : null,
                   ),
                 ),
               ],
@@ -329,6 +441,14 @@ class _BuilderScreenState extends State<BuilderScreen> {
                               ),
                             ),
                           ),
+                          if (widget.controller.template.isPremium) ...[
+                            const SizedBox(width: 4),
+                            const Icon(
+                              LucideIcons.crown,
+                              size: 11,
+                              color: Color(0xFFD97706),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -338,6 +458,71 @@ class _BuilderScreenState extends State<BuilderScreen> {
             ],
           ),
         ),
+        // Quota banner if not premium
+        if (!widget.controller.isPremium)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            color: widget.controller.hasReachedDownloadLimit
+                ? const Color(0xFFFEE2E2)
+                : const Color(0xFFFEF3C7),
+            child: Row(
+              children: [
+                Icon(
+                  widget.controller.hasReachedDownloadLimit
+                      ? LucideIcons.circleAlert
+                      : LucideIcons.sparkles,
+                  size: 16,
+                  color: widget.controller.hasReachedDownloadLimit
+                      ? const Color(0xFFDC2626)
+                      : const Color(0xFFD97706),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    widget.controller.hasReachedDownloadLimit
+                        ? 'Free download limit reached (3/3 used).'
+                        : '${widget.controller.remainingDownloads} of 3 free downloads left.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: widget.controller.hasReachedDownloadLimit
+                          ? const Color(0xFFB91C1C)
+                          : const Color(0xFF92400E),
+                    ),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () => PremiumModal.show(
+                    context,
+                    widget.controller,
+                    reason: widget.controller.hasReachedDownloadLimit
+                        ? PremiumModalReason.downloadLimit
+                        : PremiumModalReason.general,
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: widget.controller.hasReachedDownloadLimit
+                          ? const Color(0xFFDC2626)
+                          : const Color(0xFFD97706),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Text(
+                      'Upgrade',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         Expanded(
           child: CvPreview(
             data: widget.controller.data,
@@ -349,16 +534,51 @@ class _BuilderScreenState extends State<BuilderScreen> {
   );
 
   Future<void> _export(String action) async {
+    final controller = widget.controller;
+
+    // Check if current template is premium and user is not
+    if (controller.template.isPremium && !controller.isPremium) {
+      final upgraded = await PremiumModal.show(
+        context,
+        controller,
+        reason: PremiumModalReason.premiumTemplate,
+      );
+      if (upgraded != true) return;
+    }
+
+    if (!mounted) return;
+
+    // Check if free user reached the 3 download limit
+    if (controller.hasReachedDownloadLimit) {
+      final upgraded = await PremiumModal.show(
+        context,
+        controller,
+        reason: PremiumModalReason.downloadLimit,
+      );
+      if (upgraded != true) return;
+    }
+
     try {
       if (action == 'share') {
-        await PdfService.share(
-          widget.controller.data,
-          widget.controller.template,
-        );
+        await PdfService.share(controller.data, controller.template);
       } else {
-        await PdfService.printOrDownload(
-          widget.controller.data,
-          widget.controller.template,
+        await PdfService.printOrDownload(controller.data, controller.template);
+      }
+
+      // Record successful export
+      await controller.recordExport();
+
+      if (mounted && !controller.isPremium) {
+        final left = controller.remainingDownloads;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              left > 0
+                  ? 'PDF exported! You have $left free export${left == 1 ? '' : 's'} remaining.'
+                  : 'PDF exported! You have used all 3 free exports.',
+            ),
+          ),
         );
       }
     } catch (error) {
