@@ -18,23 +18,18 @@ class PremiumModal extends StatefulWidget {
     BuildContext context,
     CvController controller, {
     PremiumModalReason reason = PremiumModalReason.general,
-  }) =>
-      showModalBottomSheet<bool>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (_) => PremiumModal(controller: controller, reason: reason),
-      );
+  }) => showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => PremiumModal(controller: controller, reason: reason),
+  );
 
   @override
   State<PremiumModal> createState() => _PremiumModalState();
 }
 
-enum PremiumModalReason {
-  downloadLimit,
-  premiumTemplate,
-  general,
-}
+enum PremiumModalReason { downloadLimit, premiumTemplate, general }
 
 class _PremiumModalState extends State<PremiumModal> {
   SubscriptionPlan _selectedPlan = SubscriptionPlan.annual;
@@ -146,8 +141,8 @@ class _PremiumModalState extends State<PremiumModal> {
               isLimit
                   ? 'You have used all 3 free PDF exports. Upgrade to Pro for unlimited downloads & all premium templates.'
                   : widget.reason == PremiumModalReason.premiumTemplate
-                      ? 'This exclusive template is part of Resumely Pro. Choose a plan to unlock all templates & unlimited exports.'
-                      : 'Choose your plan to unlock unlimited exports, 13+ exclusive templates, and career coach.',
+                  ? 'This exclusive template is part of Resumely Pro. Choose a plan to unlock all templates & unlimited exports.'
+                  : 'Choose your plan to unlock unlimited exports, 13+ exclusive templates, and career coach.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -244,13 +239,18 @@ class _PremiumModalState extends State<PremiumModal> {
                             color: Color(0xFFFFD166),
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            _selectedPlan == SubscriptionPlan.annual
-                                ? 'Start Annual Plan ($annualPrice/yr)'
-                                : 'Start Monthly Plan ($monthlyPrice/mo)',
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
+                          Expanded(
+                            child: Text(
+                              _selectedPlan == SubscriptionPlan.annual
+                                  ? 'Start Annual Plan ($annualPrice/yr)'
+                                  : 'Start Monthly Plan ($monthlyPrice/mo)',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -310,9 +310,7 @@ class _PremiumModalState extends State<PremiumModal> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFFF2EFFF)
-              : const Color(0xFFFAFAFD),
+          color: isSelected ? const Color(0xFFF2EFFF) : const Color(0xFFFAFAFD),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: isSelected
@@ -350,9 +348,7 @@ class _PremiumModalState extends State<PremiumModal> {
                       ),
                     ),
                     Icon(
-                      isSelected
-                          ? LucideIcons.circleCheck
-                          : LucideIcons.circle,
+                      isSelected ? LucideIcons.circleCheck : LucideIcons.circle,
                       size: 19,
                       color: isSelected
                           ? const Color(0xFF5B4BE7)
@@ -452,10 +448,7 @@ class _PremiumModalState extends State<PremiumModal> {
               ),
               Text(
                 subtitle,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Colors.grey.shade600,
-                ),
+                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
               ),
             ],
           ),
@@ -484,7 +477,9 @@ class _PremiumModalState extends State<PremiumModal> {
       if (mounted) {
         setState(() => _upgrading = false);
         Navigator.pop(context, true);
-        final planName = _selectedPlan == SubscriptionPlan.annual ? 'Annual' : 'Monthly';
+        final planName = _selectedPlan == SubscriptionPlan.annual
+            ? 'Annual'
+            : 'Monthly';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: const Color(0xFF059669),
@@ -507,39 +502,71 @@ class _PremiumModalState extends State<PremiumModal> {
     } catch (e) {
       if (mounted) {
         setState(() => _upgrading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            content: Text('Purchase not completed: $e'),
-          ),
-        );
+        // Don't show error if user cancelled or for platform exceptions
+        final errorStr = e.toString().toLowerCase();
+        if (errorStr.contains('cancelled') ||
+            errorStr.contains('canceled') ||
+            errorStr.contains('user cancelled')) {
+          return;
+        }
+        // Only show error for actual failures, not expected platform exceptions
+        if (!errorStr.contains('platform exception')) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              behavior: SnackBarBehavior.floating,
+              content: Text('Purchase not completed: $e'),
+            ),
+          );
+        }
       }
     }
   }
 
   Future<void> _restore() async {
     setState(() => _restoring = true);
-    final restored = await PremiumService.restorePurchases();
-    if (!mounted) return;
-    setState(() => _restoring = false);
-    if (restored) {
-      await widget.controller.refreshPremiumStatus();
+    try {
+      final restored = await PremiumService.restorePurchases();
       if (!mounted) return;
-      Navigator.pop(context, true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: Color(0xFF059669),
-          behavior: SnackBarBehavior.floating,
-          content: Text('Purchases restored successfully!'),
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text('No active subscriptions found to restore.'),
-        ),
-      );
+      setState(() => _restoring = false);
+      if (restored) {
+        await widget.controller.refreshPremiumStatus();
+        if (!mounted) return;
+        Navigator.pop(context, true);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Color(0xFF059669),
+            behavior: SnackBarBehavior.floating,
+            content: Text('Purchases restored successfully!'),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text('No active subscriptions found to restore.'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _restoring = false);
+        // Don't show error if user cancelled or for platform exceptions
+        final errorStr = e.toString().toLowerCase();
+        if (errorStr.contains('cancelled') ||
+            errorStr.contains('canceled') ||
+            errorStr.contains('user cancelled')) {
+          return;
+        }
+        // Only show error for actual failures, not expected platform exceptions
+        if (!errorStr.contains('platform exception')) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              behavior: SnackBarBehavior.floating,
+              content: Text('Restore failed: $e'),
+            ),
+          );
+        }
+      }
     }
   }
 }
