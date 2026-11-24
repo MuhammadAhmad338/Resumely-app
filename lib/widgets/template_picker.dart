@@ -98,7 +98,10 @@ class _TemplatePickerState extends State<TemplatePicker> {
                     const SizedBox(height: 3),
                     Text(
                       '${cvTemplates.length} curated styles including executive & modern designs.',
-                      style: const TextStyle(fontSize: 12, color: Color(0xFF706E80)),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF706E80),
+                      ),
                     ),
                   ],
                 ),
@@ -113,7 +116,14 @@ class _TemplatePickerState extends State<TemplatePicker> {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
             children: [
-              for (final cat in ['All', 'Free', 'Premium', 'Classic', 'Modern', 'Sidebar'])
+              for (final cat in [
+                'All',
+                'Free',
+                'Premium',
+                'Classic',
+                'Modern',
+                'Sidebar',
+              ])
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
@@ -138,8 +148,9 @@ class _TemplatePickerState extends State<TemplatePicker> {
                     selectedColor: theme.colorScheme.primaryContainer,
                     labelStyle: TextStyle(
                       fontSize: 12,
-                      fontWeight:
-                          _filter == cat ? FontWeight.bold : FontWeight.w500,
+                      fontWeight: _filter == cat
+                          ? FontWeight.bold
+                          : FontWeight.w500,
                       color: _filter == cat
                           ? theme.colorScheme.primary
                           : const Color(0xFF555464),
@@ -191,8 +202,8 @@ class _TemplatePickerState extends State<TemplatePicker> {
                       color: selected
                           ? item.accent
                           : locked
-                              ? const Color(0xFFFDE68A)
-                              : Colors.grey.shade300,
+                          ? const Color(0xFFFDE68A)
+                          : Colors.grey.shade300,
                       width: selected ? 2 : 1,
                     ),
                     boxShadow: const [
@@ -298,7 +309,7 @@ class _TemplatePickerState extends State<TemplatePicker> {
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 9,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ],

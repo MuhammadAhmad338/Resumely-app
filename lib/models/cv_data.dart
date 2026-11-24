@@ -100,7 +100,8 @@ class CvData {
     'languages': languages,
   };
 
-  String toCoachContext() => '''
+  String toCoachContext() =>
+      '''
 PERSONAL DETAILS
 Full name: $fullName
 Target role / headline: $headline

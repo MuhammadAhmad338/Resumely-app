@@ -84,7 +84,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   'Skip',
                   style: TextStyle(
                     color: colors.primary,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -143,7 +143,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             : 'Next',
                         style: const TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -180,32 +180,51 @@ class OnboardingPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 160,
-            height: 160,
+            width: 240,
+            height: 240,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [color, color.withValues(alpha: 0.7)],
-              ),
-              borderRadius: BorderRadius.circular(40),
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.3),
-                  blurRadius: 40,
-                  offset: const Offset(0, 16),
-                ),
-              ],
+              shape: BoxShape.circle,
+              color: color.withValues(alpha: .06),
             ),
-            child: Icon(icon, size: 64, color: Colors.white),
+            child: Container(
+              width: 196,
+              height: 196,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: color.withValues(alpha: .08),
+              ),
+              child: Container(
+                width: 140,
+                height: 140,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [color, color.withValues(alpha: 0.7)],
+                  ),
+                  borderRadius: BorderRadius.circular(40),
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.3),
+                      blurRadius: 40,
+                      offset: const Offset(0, 16),
+                    ),
+                  ],
+                ),
+                child: Icon(icon, size: 58, color: Colors.white),
+              ),
+            ),
           ),
-          const SizedBox(height: 48),
+          const SizedBox(height: 40),
           Text(
             title,
             style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
+              fontSize: 30,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.8,
+              height: 1.15,
               color: Color(0xFF19182B),
             ),
             textAlign: TextAlign.center,
@@ -215,8 +234,8 @@ class OnboardingPage extends StatelessWidget {
             description,
             style: const TextStyle(
               fontSize: 16,
-              color: Color(0xFF737386),
-              height: 1.5,
+              color: Color(0xFF6B6980),
+              height: 1.55,
             ),
             textAlign: TextAlign.center,
           ),

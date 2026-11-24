@@ -37,7 +37,7 @@ class CvPreview extends StatelessWidget {
   );
 
   Widget _page() {
-    const appFont = 'PlusJakartaSans';
+    const appFont = 'GoogleSansFlex';
     const normal = TextStyle(
       fontFamily: appFont,
       fontSize: 12,
@@ -125,8 +125,8 @@ class CvPreview extends StatelessWidget {
                 color: isModern
                     ? template.accent
                     : isCreative
-                        ? template.accent.withValues(alpha: 0.08)
-                        : null,
+                    ? template.accent.withValues(alpha: 0.08)
+                    : null,
                 padding: isModern || isCreative
                     ? const EdgeInsets.all(22)
                     : EdgeInsets.zero,
@@ -155,8 +155,8 @@ class CvPreview extends StatelessWidget {
                         color: isModern
                             ? Colors.white
                             : isMinimal
-                                ? const Color(0xFF111827)
-                                : template.accent,
+                            ? const Color(0xFF111827)
+                            : template.accent,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -172,16 +172,17 @@ class CvPreview extends StatelessWidget {
                         color: isModern
                             ? Colors.white
                             : isMinimal
-                                ? Colors.grey.shade600
-                                : Colors.grey.shade700,
+                            ? Colors.grey.shade600
+                            : Colors.grey.shade700,
                       ),
                     ),
                     if (!isSidebar) ...[
                       const SizedBox(height: 10),
                       Text(
                         _contact,
-                        textAlign:
-                            isExecutive ? TextAlign.center : TextAlign.start,
+                        textAlign: isExecutive
+                            ? TextAlign.center
+                            : TextAlign.start,
                         style: TextStyle(
                           fontFamily: appFont,
                           fontSize: 10,
@@ -293,9 +294,7 @@ class CvPreview extends StatelessWidget {
             height: isMinimal ? 0.75 : 1.5,
             width: isExecutive ? 120 : double.infinity,
             margin: const EdgeInsets.only(top: 4, bottom: 9),
-            color: isMinimal
-                ? Colors.grey.shade400
-                : template.accent,
+            color: isMinimal ? Colors.grey.shade400 : template.accent,
           ),
           ...children,
         ],

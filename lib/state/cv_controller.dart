@@ -29,7 +29,8 @@ class CvController extends ChangeNotifier {
     return left < 0 ? 0 : left;
   }
 
-  bool get hasReachedDownloadLimit => !isPremium && downloadCount >= PremiumService.freeDownloadLimit;
+  bool get hasReachedDownloadLimit =>
+      !isPremium && downloadCount >= PremiumService.freeDownloadLimit;
 
   Future<void> load() async {
     final result = await _storage.load();
@@ -53,7 +54,9 @@ class CvController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> upgradeToPremium({SubscriptionPlan plan = SubscriptionPlan.annual}) async {
+  Future<void> upgradeToPremium({
+    SubscriptionPlan plan = SubscriptionPlan.annual,
+  }) async {
     await PremiumService.setPremium(true, plan: plan);
     isPremium = true;
     activePlan = plan;

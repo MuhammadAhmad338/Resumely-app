@@ -171,7 +171,7 @@ class _CoachPanelState extends State<CoachPanel> {
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 21,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         SizedBox(height: 7),
@@ -193,7 +193,7 @@ class _CoachPanelState extends State<CoachPanel> {
                     style: TextStyle(
                       fontSize: 10,
                       letterSpacing: 1.2,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: Color(0xFF777487),
                     ),
                   ),

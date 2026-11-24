@@ -53,32 +53,47 @@ class EditorSections extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 110),
       children: [
         _sectionHeader(context),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         if (section == EditorSection.personal) ...[
-          _field('Full name', data.fullName, (v) => data.fullName = v),
+          _field(
+            'Full name',
+            data.fullName,
+            (v) => data.fullName = v,
+            icon: LucideIcons.user,
+          ),
           _field(
             'Professional headline',
             data.headline,
             (v) => data.headline = v,
+            icon: LucideIcons.badgeCheck,
           ),
+          _subheading('Contact'),
           _field(
             'Email',
             data.email,
             (v) => data.email = v,
             type: TextInputType.emailAddress,
+            icon: LucideIcons.mail,
           ),
           _field(
             'Phone',
             data.phone,
             (v) => data.phone = v,
             type: TextInputType.phone,
+            icon: LucideIcons.phone,
           ),
-          _field('Location', data.location, (v) => data.location = v),
+          _field(
+            'Location',
+            data.location,
+            (v) => data.location = v,
+            icon: LucideIcons.mapPin,
+          ),
           _field(
             'Website / portfolio',
             data.website,
             (v) => data.website = v,
             type: TextInputType.url,
+            icon: LucideIcons.globe,
           ),
         ],
         if (section == EditorSection.summary)
@@ -156,87 +171,86 @@ class EditorSections extends StatelessWidget {
 
   Widget _sectionHeader(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final progress = (section.index + 1) / EditorSection.values.length;
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Colors.white, Color(0xFFF6F4FF)],
+    final total = EditorSection.values.length;
+    final step = section.index + 1;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF5B4BE7), Color(0xFF8B72FF)],
+                ),
+                borderRadius: BorderRadius.circular(15),
+                boxShadow: [
+                  BoxShadow(
+                    color: colors.primary.withValues(alpha: .22),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Icon(section.icon, size: 22, color: Colors.white),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Step $step of $total',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: colors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    section.label,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE7E4F3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colors.primary.withValues(alpha: .2),
-                      blurRadius: 12,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
-                ),
-                child: Icon(section.icon, size: 22, color: Colors.white),
-              ),
-              const SizedBox(width: 13),
+        const SizedBox(height: 12),
+        Text(
+          _description,
+          style: const TextStyle(
+            fontSize: 14.5,
+            color: Color(0xFF6B6980),
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            for (var i = 0; i < total; i++) ...[
+              if (i > 0) const SizedBox(width: 5),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      section.label,
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'STEP ${section.index + 1} OF ${EditorSection.values.length}',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        letterSpacing: 1.1,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF777487),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Text(
-                '${(progress * 100).round()}%',
-                style: TextStyle(
-                  color: colors.primary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: i < step
+                        ? colors.primary
+                        : colors.primary.withValues(alpha: .12),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 15),
-          Text(
-            _description,
-            style: const TextStyle(color: Color(0xFF666477), height: 1.45),
-          ),
-          const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 5,
-              backgroundColor: colors.primary.withValues(alpha: .1),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -247,6 +261,7 @@ class EditorSections extends StatelessWidget {
     int lines = 1,
     String? hint,
     TextInputType? type,
+    IconData? icon,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
     child: TextFormField(
@@ -257,6 +272,7 @@ class EditorSections extends StatelessWidget {
         labelText: label,
         hintText: hint,
         alignLabelWithHint: lines > 1,
+        prefixIcon: icon == null ? null : Icon(icon, size: 19),
       ),
       onChanged: (value) {
         setter(value);
@@ -345,37 +361,43 @@ class EditorSections extends StatelessWidget {
     String title,
     VoidCallback remove,
     List<Widget> children,
-  ) => Card(
-    margin: const EdgeInsets.only(bottom: 16),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: Color(0xFFE7E5EE)),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(13, 7, 7, 7),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF7F6FB),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
+  ) {
+    final colors = Theme.of(context).colorScheme;
+    final number = title.split(' ').last;
+    final label = title.substring(0, title.lastIndexOf(' '));
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Column(
+          children: [
+            Row(
               children: [
                 Container(
-                  width: 7,
-                  height: 7,
+                  width: 30,
+                  height: 30,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary,
-                    shape: BoxShape.circle,
+                    color: colors.primaryContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    number,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: colors.primary,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 9),
+                const SizedBox(width: 11),
                 Expanded(
                   child: Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    label,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -384,18 +406,24 @@ class EditorSections extends StatelessWidget {
                     remove();
                     controller.changed();
                   },
-                  color: const Color(0xFF9A5962),
-                  icon: const Icon(LucideIcons.trash2, size: 20),
+                  style: IconButton.styleFrom(
+                    backgroundColor: const Color(0xFFFFF1F2),
+                    foregroundColor: const Color(0xFFE11D48),
+                  ),
+                  icon: const Icon(LucideIcons.trash2, size: 17),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 16),
-          ...children,
-        ],
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Divider(),
+            ),
+            ...children,
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _stringList(
     String label,
@@ -414,13 +442,21 @@ class EditorSections extends StatelessWidget {
                 setter(copy);
               }),
             ),
-            IconButton(
-              onPressed: () {
-                final copy = [...values]..removeAt(i);
-                setter(copy);
-                controller.changed();
-              },
-              icon: const Icon(LucideIcons.x),
+            Padding(
+              padding: const EdgeInsets.only(left: 6, top: 6),
+              child: IconButton(
+                tooltip: 'Remove',
+                onPressed: () {
+                  final copy = [...values]..removeAt(i);
+                  setter(copy);
+                  controller.changed();
+                },
+                style: IconButton.styleFrom(
+                  backgroundColor: const Color(0xFFF1F0F6),
+                  foregroundColor: const Color(0xFF6B6980),
+                ),
+                icon: const Icon(LucideIcons.x, size: 18),
+              ),
             ),
           ],
         ),
@@ -435,11 +471,13 @@ class EditorSections extends StatelessWidget {
         add();
         controller.changed();
       },
-      icon: const Icon(LucideIcons.plus),
+      icon: const Icon(LucideIcons.plus, size: 18),
       label: Text(label),
       style: OutlinedButton.styleFrom(
-        backgroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        backgroundColor: const Color(0xFFF3F1FF),
+        foregroundColor: const Color(0xFF5B4BE7),
+        side: const BorderSide(color: Color(0xFFDCD6FF)),
+        padding: const EdgeInsets.symmetric(vertical: 15),
       ),
     ),
   );
@@ -447,10 +485,15 @@ class EditorSections extends StatelessWidget {
   Widget _subheading(String value) => Align(
     alignment: Alignment.centerLeft,
     child: Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(top: 6, bottom: 12),
       child: Text(
-        value,
-        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+        value.toUpperCase(),
+        style: const TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1,
+          color: Color(0xFF8A889C),
+        ),
       ),
     ),
   );

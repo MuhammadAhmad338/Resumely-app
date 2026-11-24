@@ -79,9 +79,20 @@ flutter:
     - assets/icon/app_icon_foreground.png
 
   fonts:
-    - family: PlusJakartaSans
+    - family: GoogleSansFlex
       fonts:
-        - asset: assets/fonts/PlusJakartaSans.ttf
+        - asset: assets/fonts/GoogleSansFlex-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/GoogleSansFlex-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/GoogleSansFlex-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/GoogleSansFlex-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/GoogleSansFlex-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/GoogleSansFlex-Black.ttf
+          weight: 900
 
   # To add assets to your application, add an assets section, like this:
   # assets:

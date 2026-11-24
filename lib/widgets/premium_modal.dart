@@ -130,7 +130,7 @@ class _PremiumModalState extends State<PremiumModal> {
               isLimit ? 'Free Download Limit Reached' : 'Unlock Resumely Pro',
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 fontSize: 22,
               ),
             ),
@@ -246,7 +246,7 @@ class _PremiumModalState extends State<PremiumModal> {
                                   : 'Start Monthly Plan ($monthlyPrice/mo)',
                               style: const TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                               ),
                               textAlign: TextAlign.center,
                               maxLines: 1,
@@ -341,7 +341,7 @@ class _PremiumModalState extends State<PremiumModal> {
                       title,
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: isSelected
                             ? const Color(0xFF5B4BE7)
                             : const Color(0xFF1F1D2B),

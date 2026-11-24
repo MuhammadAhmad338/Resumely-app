@@ -8,8 +8,12 @@ import '../models/cv_template.dart';
 
 class PdfService {
   static Future<Uint8List> build(CvData data, CvTemplate template) async {
-    final fontData = await rootBundle.load('assets/fonts/PlusJakartaSans.ttf');
-    final font = pw.Font.ttf(fontData);
+    final font = pw.Font.ttf(
+      await rootBundle.load('assets/fonts/GoogleSansFlex-Regular.ttf'),
+    );
+    final boldFont = pw.Font.ttf(
+      await rootBundle.load('assets/fonts/GoogleSansFlex-Bold.ttf'),
+    );
     final document = pw.Document(
       title: '${data.fullName} CV',
       author: data.fullName,
@@ -143,7 +147,7 @@ class PdfService {
 
     document.addPage(
       pw.MultiPage(
-        theme: pw.ThemeData.withFont(base: font, bold: font),
+        theme: pw.ThemeData.withFont(base: font, bold: boldFont),
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(34),
         build: (_) => [
@@ -152,8 +156,10 @@ class PdfService {
             color: isModern
                 ? accent
                 : isCreative
-                    ? PdfColor.fromInt(template.accent.withValues(alpha: 0.08).toARGB32())
-                    : null,
+                ? PdfColor.fromInt(
+                    template.accent.withValues(alpha: 0.08).toARGB32(),
+                  )
+                : null,
             padding: isModern || isCreative
                 ? const pw.EdgeInsets.all(18)
                 : pw.EdgeInsets.zero,
@@ -180,8 +186,8 @@ class PdfService {
                     color: isModern
                         ? PdfColors.white
                         : isMinimal
-                            ? PdfColors.grey900
-                            : accent,
+                        ? PdfColors.grey900
+                        : accent,
                   ),
                 ),
                 pw.SizedBox(height: 3),
@@ -193,8 +199,8 @@ class PdfService {
                     color: isModern
                         ? PdfColors.white
                         : isMinimal
-                            ? PdfColors.grey700
-                            : PdfColors.grey800,
+                        ? PdfColors.grey700
+                        : PdfColors.grey800,
                   ),
                 ),
                 if (!isSidebar)
@@ -233,17 +239,16 @@ class PdfService {
             pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.Expanded(
-                  flex: 6,
-                  child: pw.Column(children: mainSections),
-                ),
+                pw.Expanded(flex: 6, child: pw.Column(children: mainSections)),
                 pw.SizedBox(width: 16),
                 pw.Container(
                   width: 145,
                   padding: const pw.EdgeInsets.all(10),
                   decoration: pw.BoxDecoration(
                     color: PdfColors.grey100,
-                    borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+                    borderRadius: const pw.BorderRadius.all(
+                      pw.Radius.circular(4),
+                    ),
                   ),
                   child: pw.Column(children: sideSections),
                 ),

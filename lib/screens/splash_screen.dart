@@ -124,7 +124,7 @@ class _SplashScreenState extends State<SplashScreen>
                           'Resumely',
                           style: TextStyle(
                             fontSize: 34,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: -1,
                           ),
                         ),

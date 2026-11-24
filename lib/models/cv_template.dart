@@ -1,13 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum TemplateLayout {
-  classic,
-  modern,
-  sidebar,
-  minimal,
-  executive,
-  creative,
-}
+enum TemplateLayout { classic, modern, sidebar, minimal, executive, creative }
 
 class CvTemplate {
   const CvTemplate(
