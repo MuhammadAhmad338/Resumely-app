@@ -121,7 +121,7 @@ class _SplashScreenState extends State<SplashScreen>
                     child: const Column(
                       children: [
                         Text(
-                          'Resumely',
+                          'CV Builder Tool',
                           style: TextStyle(
                             fontSize: 34,
                             fontWeight: FontWeight.w700,

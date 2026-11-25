@@ -1,4 +1,4 @@
-# Resumely Mobile
+# CV Builder Tool Mobile
 
 Native Flutter client for Android and iOS. It includes seven editable CV sections, debounced local autosave, a responsive live preview, 21 templates, PDF printing/downloading/sharing, and an AI coach backed by the website's `/api/chat` route.
 

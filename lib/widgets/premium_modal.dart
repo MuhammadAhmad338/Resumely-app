@@ -127,7 +127,7 @@ class _PremiumModalState extends State<PremiumModal> {
 
             // Header Title
             Text(
-              isLimit ? 'Free Download Limit Reached' : 'Unlock Resumely Pro',
+              isLimit ? 'Free Download Limit Reached' : 'Unlock CV Builder Tool Pro',
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -141,7 +141,7 @@ class _PremiumModalState extends State<PremiumModal> {
               isLimit
                   ? 'You have used all 3 free PDF exports. Upgrade to Pro for unlimited downloads & all premium templates.'
                   : widget.reason == PremiumModalReason.premiumTemplate
-                  ? 'This exclusive template is part of Resumely Pro. Choose a plan to unlock all templates & unlimited exports.'
+                  ? 'This exclusive template is part of CV Builder Tool Pro. Choose a plan to unlock all templates & unlimited exports.'
                   : 'Choose your plan to unlock unlimited exports, 13+ exclusive templates, and career coach.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -490,7 +490,7 @@ class _PremiumModalState extends State<PremiumModal> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Welcome to Resumely Pro ($planName)! All features unlocked.',
+                    'Welcome to CV Builder Tool Pro ($planName)! All features unlocked.',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),

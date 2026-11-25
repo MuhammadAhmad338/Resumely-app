@@ -175,7 +175,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: SplashScreen(destination: Text('Builder ready'))),
     );
-    expect(find.text('Resumely'), findsOneWidget);
+    expect(find.text('CV Builder Tool'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1600));
     await tester.pumpAndSettle();
     expect(find.text('Builder ready'), findsOneWidget);
@@ -274,7 +274,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Personal'), findsWidgets);
-    expect(find.text('3 left'), findsOneWidget);
+    expect(find.byTooltip('3 free downloads left'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Coach'));

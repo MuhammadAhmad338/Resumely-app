@@ -111,7 +111,7 @@ class ChatService {
               'parts': [
                 {
                   'text':
-                      'You are Resumely, a concise and practical CV coach. '
+                      'You are the CV coach in the CV Builder Tool app: concise and practical. '
                       'Review every section of the supplied CV context, including '
                       'personal/contact details such as phone, email, location, and website. '
                       'Use only the supplied CV details, never invent experience, '

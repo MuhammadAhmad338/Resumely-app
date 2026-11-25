@@ -82,7 +82,7 @@ class CvBuilderApp extends StatelessWidget {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Resumely',
+      title: 'CV Builder Tool',
       theme: ThemeData(
         colorScheme: colors,
         fontFamily: font,

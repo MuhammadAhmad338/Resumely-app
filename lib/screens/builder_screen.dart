@@ -85,7 +85,7 @@ class _BuilderScreenState extends State<BuilderScreen> {
                     children: [
                       const Flexible(
                         child: Text(
-                          'Resumely',
+                          'CV Builder Tool',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
