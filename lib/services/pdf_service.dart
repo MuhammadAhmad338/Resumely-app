@@ -8,12 +8,14 @@ import '../models/cv_template.dart';
 
 class PdfService {
   static Future<Uint8List> build(CvData data, CvTemplate template) async {
-    final font = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/GoogleSansFlex-Regular.ttf'),
+    Future<pw.Font> load(String style) async => pw.Font.ttf(
+      await rootBundle.load(
+        'assets/fonts/${template.fontFamily}-$style.ttf',
+      ),
     );
-    final boldFont = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/GoogleSansFlex-Bold.ttf'),
-    );
+    final font = await load('Regular');
+    final boldFont = await load('Bold');
+    final italicFont = await load('Italic');
     final document = pw.Document(
       title: '${data.fullName} CV',
       author: data.fullName,
@@ -133,7 +135,17 @@ class PdfService {
     ];
 
     final sideSections = <pw.Widget>[
-      section('Contact', [pw.Text(_contact(data), style: body)]),
+      section(
+        'Contact',
+        _contactItems(data)
+            .map(
+              (e) => pw.Padding(
+                padding: const pw.EdgeInsets.only(bottom: 3),
+                child: pw.Text(e, style: body),
+              ),
+            )
+            .toList(),
+      ),
       section('Skills', [pw.Text(data.skills.join('  •  '), style: body)]),
       section(
         'Certifications',
@@ -147,7 +159,11 @@ class PdfService {
 
     document.addPage(
       pw.MultiPage(
-        theme: pw.ThemeData.withFont(base: font, bold: boldFont),
+        theme: pw.ThemeData.withFont(
+          base: font,
+          bold: boldFont,
+          italic: italicFont,
+        ),
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(34),
         build: (_) => [
@@ -286,12 +302,14 @@ class PdfService {
     return '${safe.isEmpty ? 'my' : safe.toLowerCase()}-cv.pdf';
   }
 
-  static String _contact(CvData data) => [
+  static List<String> _contactItems(CvData data) => [
     data.email,
     data.phone,
     data.location,
     data.website,
-  ].where((e) => e.trim().isNotEmpty).join('  •  ');
+  ].where((e) => e.trim().isNotEmpty).toList();
+
+  static String _contact(CvData data) => _contactItems(data).join('  •  ');
 
   static String _dates(String start, String end) =>
       [start, end].where((e) => e.trim().isNotEmpty).join(' — ');

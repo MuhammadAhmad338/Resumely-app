@@ -27,7 +27,10 @@ class CvPreview extends StatelessWidget {
               child: SizedBox(
                 width: pageWidth,
                 height: pageHeight,
-                child: _page(),
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(fontFamily: template.fontFamily),
+                  child: _page(),
+                ),
               ),
             ),
           ),
@@ -37,9 +40,9 @@ class CvPreview extends StatelessWidget {
   );
 
   Widget _page() {
-    const appFont = 'GoogleSansFlex';
-    const normal = TextStyle(
-      fontFamily: appFont,
+    final cvFont = template.fontFamily;
+    final normal = TextStyle(
+      fontFamily: cvFont,
       fontSize: 12,
       height: 1.35,
       color: Color(0xFF25252B),
@@ -86,7 +89,17 @@ class CvPreview extends StatelessWidget {
     ];
 
     final sidebar = <Widget>[
-      _section('Contact', [Text(_contact, style: normal)]),
+      _section(
+        'Contact',
+        _contactItems
+            .map(
+              (e) => Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(e, style: normal),
+              ),
+            )
+            .toList(),
+      ),
       if (data.skills.isNotEmpty)
         _section('Skills', data.skills.map((e) => _bullet(e)).toList()),
       if (data.certifications.isNotEmpty)
@@ -147,11 +160,11 @@ class CvPreview extends StatelessWidget {
                     Text(
                       data.fullName.isEmpty ? 'YOUR NAME' : data.fullName,
                       style: TextStyle(
-                        fontFamily: appFont,
+                        fontFamily: cvFont,
                         fontSize: isExecutive ? 30 : 34,
                         letterSpacing: isExecutive ? 3.0 : -0.5,
                         height: 1.1,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.bold,
                         color: isModern
                             ? Colors.white
                             : isMinimal
@@ -163,11 +176,11 @@ class CvPreview extends StatelessWidget {
                     Text(
                       data.headline,
                       style: TextStyle(
-                        fontFamily: appFont,
+                        fontFamily: cvFont,
                         fontSize: isExecutive ? 14 : 16,
                         letterSpacing: isExecutive ? 1.5 : 0,
                         fontWeight: isExecutive
-                            ? FontWeight.w600
+                            ? FontWeight.w500
                             : FontWeight.normal,
                         color: isModern
                             ? Colors.white
@@ -184,7 +197,7 @@ class CvPreview extends StatelessWidget {
                             ? TextAlign.center
                             : TextAlign.start,
                         style: TextStyle(
-                          fontFamily: appFont,
+                          fontFamily: cvFont,
                           fontSize: 10,
                           color: isModern
                               ? Colors.white70
@@ -286,7 +299,7 @@ class CvPreview extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               letterSpacing: isExecutive ? 2.5 : 1.5,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.bold,
               color: isMinimal ? const Color(0xFF111827) : template.accent,
             ),
           ),
@@ -334,7 +347,7 @@ class CvPreview extends StatelessWidget {
             subtitle,
             style: TextStyle(
               fontSize: 11,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               color: template.accent,
             ),
           ),
@@ -352,12 +365,14 @@ class CvPreview extends StatelessWidget {
     child: Text('•  $value'),
   );
 
-  String get _contact => [
+  List<String> get _contactItems => [
     data.email,
     data.phone,
     data.location,
     data.website,
-  ].where((e) => e.trim().isNotEmpty).join('   •   ');
+  ].where((e) => e.trim().isNotEmpty).toList();
+
+  String get _contact => _contactItems.join('   •   ');
 
   static String _dates(String start, String end) =>
       [start, end].where((e) => e.trim().isNotEmpty).join(' — ');

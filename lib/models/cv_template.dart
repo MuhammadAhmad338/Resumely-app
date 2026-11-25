@@ -20,6 +20,11 @@ class CvTemplate {
   final bool serif;
   final bool isPremium;
   final String? tag;
+
+  /// Font used on the CV itself (preview + exported PDF), kept separate
+  /// from the app UI font. Serif templates use EB Garamond (a free Garamond
+  /// revival); all others use Roboto.
+  String get fontFamily => serif ? 'EBGaramond' : 'Roboto';
 }
 
 const cvTemplates = <CvTemplate>[

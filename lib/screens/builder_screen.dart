@@ -43,84 +43,97 @@ class _BuilderScreenState extends State<BuilderScreen> {
   PreferredSizeWidget _appBar(double width) {
     final compact = width < 360;
     final wide = width >= 1100;
+    final small = width < 400;
+    final showExportLabel = width >= 430;
+    final edge = small ? 12.0 : 16.0;
     final isPremium = widget.controller.isPremium;
     final remaining = widget.controller.remainingDownloads;
     final saving = widget.controller.saving;
+    final primary = Theme.of(context).colorScheme.primary;
 
     return AppBar(
-      toolbarHeight: 68,
-      titleSpacing: 16,
+      toolbarHeight: 60,
+      titleSpacing: edge,
       shape: const Border(bottom: BorderSide(color: _line)),
       title: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [Color(0xFF5B4BE7), Color(0xFF8B72FF)],
               ),
-              borderRadius: BorderRadius.circular(13),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x335B4BE7),
-                  blurRadius: 14,
-                  offset: Offset(0, 5),
-                ),
-              ],
+              borderRadius: BorderRadius.circular(11),
             ),
             child: const Icon(
               LucideIcons.fileText,
               color: Colors.white,
-              size: 20,
+              size: 18,
             ),
           ),
           if (!compact) ...[
-            const SizedBox(width: 11),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('Resumely'),
-                    if (isPremium) ...[
-                      const SizedBox(width: 7),
-                      const _ProBadge(),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 1),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  child: Row(
-                    key: ValueKey(saving),
-                    mainAxisSize: MainAxisSize.min,
+            const SizedBox(width: 10),
+            Flexible(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Icon(
-                        saving
-                            ? LucideIcons.loaderCircle
-                            : LucideIcons.cloudCheck,
-                        size: 12,
-                        color: saving ? _muted : const Color(0xFF16A34A),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        saving ? 'Saving…' : 'All changes saved',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                          color: _muted,
+                      const Flexible(
+                        child: Text(
+                          'Resumely',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -.3,
+                            height: 1.2,
+                          ),
                         ),
                       ),
+                      if (isPremium) ...[
+                        const SizedBox(width: 6),
+                        const _ProBadge(),
+                      ],
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 2),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    child: Row(
+                      key: ValueKey(saving),
+                      children: [
+                        Icon(
+                          saving
+                              ? LucideIcons.loaderCircle
+                              : LucideIcons.cloudCheck,
+                          size: 11,
+                          color: saving ? _muted : const Color(0xFF16A34A),
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            saving ? 'Saving…' : 'Saved',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: _muted,
+                              height: 1.2,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ] else if (isPremium) ...[
             const SizedBox(width: 8),
@@ -129,34 +142,47 @@ class _BuilderScreenState extends State<BuilderScreen> {
         ],
       ),
       actions: [
-        if (!isPremium)
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: Material(
-              color: const Color(0xFFFFF4D6),
-              shape: const StadiumBorder(
-                side: BorderSide(color: Color(0xFFFCE3A1)),
+        if (!isPremium && small)
+          _HeaderIconButton(
+            tooltip: remaining > 0
+                ? '$remaining free downloads left'
+                : 'Upgrade to Pro',
+            icon: LucideIcons.crown,
+            iconColor: const Color(0xFFD97706),
+            badge: remaining > 0 ? '$remaining' : null,
+            onTap: () => PremiumModal.show(
+              context,
+              widget.controller,
+              reason: remaining == 0
+                  ? PremiumModalReason.downloadLimit
+                  : PremiumModalReason.general,
+            ),
+          )
+        else if (!isPremium)
+          Material(
+            color: const Color(0xFFFFF7E0),
+            shape: const StadiumBorder(
+              side: BorderSide(color: Color(0xFFFCE3A1)),
+            ),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: () => PremiumModal.show(
+                context,
+                widget.controller,
+                reason: remaining == 0
+                    ? PremiumModalReason.downloadLimit
+                    : PremiumModalReason.general,
               ),
-              child: InkWell(
-                customBorder: const StadiumBorder(),
-                onTap: () => PremiumModal.show(
-                  context,
-                  widget.controller,
-                  reason: remaining == 0
-                      ? PremiumModalReason.downloadLimit
-                      : PremiumModalReason.general,
-                ),
+              child: SizedBox(
+                height: 32,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 7,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(
                         LucideIcons.crown,
-                        size: 14,
+                        size: 13,
                         color: Color(0xFFD97706),
                       ),
                       const SizedBox(width: 5),
@@ -174,25 +200,32 @@ class _BuilderScreenState extends State<BuilderScreen> {
               ),
             ),
           ),
+        const SizedBox(width: 8),
         if (wide)
-          Padding(
-            padding: const EdgeInsets.only(left: 4),
+          SizedBox(
+            height: 40,
             child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 40),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
               onPressed: () => TemplatePicker.show(context, widget.controller),
-              icon: const Icon(LucideIcons.layoutTemplate, size: 18),
+              icon: const Icon(LucideIcons.layoutTemplate, size: 17),
               label: const Text('Templates'),
             ),
           )
         else
-          IconButton(
+          _HeaderIconButton(
             tooltip: 'Templates',
-            onPressed: () => TemplatePicker.show(context, widget.controller),
-            icon: const Icon(LucideIcons.layoutTemplate, size: 21),
+            icon: LucideIcons.layoutTemplate,
+            onTap: () => TemplatePicker.show(context, widget.controller),
           ),
-        const SizedBox(width: 2),
+        const SizedBox(width: 8),
         PopupMenuButton<String>(
           tooltip: 'Export CV',
-          offset: const Offset(0, 52),
+          offset: const Offset(0, 48),
           onSelected: _export,
           itemBuilder: (_) => [
             _exportItem(
@@ -210,17 +243,19 @@ class _BuilderScreenState extends State<BuilderScreen> {
           ],
           child: Container(
             height: 40,
-            padding: EdgeInsets.symmetric(horizontal: wide ? 14 : 11),
+            constraints: const BoxConstraints(minWidth: 40),
+            padding: EdgeInsets.symmetric(horizontal: showExportLabel ? 14 : 0),
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary,
-              borderRadius: BorderRadius.circular(13),
+              color: primary,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(LucideIcons.download, size: 18, color: Colors.white),
-                if (!compact) ...[
-                  const SizedBox(width: 7),
+                const Icon(LucideIcons.download, size: 17, color: Colors.white),
+                if (showExportLabel) ...[
+                  const SizedBox(width: 6),
                   const Text(
                     'Export',
                     style: TextStyle(
@@ -234,7 +269,7 @@ class _BuilderScreenState extends State<BuilderScreen> {
             ),
           ),
         ),
-        const SizedBox(width: 14),
+        SizedBox(width: edge),
       ],
     );
   }
@@ -707,6 +742,76 @@ class _ProBadge extends StatelessWidget {
           ),
         ),
       ],
+    ),
+  );
+}
+
+class _HeaderIconButton extends StatelessWidget {
+  const _HeaderIconButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onTap,
+    this.iconColor = const Color(0xFF16152A),
+    this.badge,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onTap;
+  final Color iconColor;
+  final String? badge;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: Color(0xFFE6E5EF)),
+      ),
+      child: InkWell(
+        customBorder: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        onTap: onTap,
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Icon(icon, size: 18, color: iconColor),
+              if (badge != null)
+                Positioned(
+                  top: 2,
+                  right: 2,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 15),
+                    height: 15,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD97706),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.white, width: 1.5),
+                    ),
+                    child: Text(
+                      badge!,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     ),
   );
 }
