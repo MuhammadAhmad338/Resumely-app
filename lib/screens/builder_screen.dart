@@ -96,7 +96,7 @@ class _BuilderScreenState extends State<BuilderScreen> {
                           ),
                         ),
                       ),
-                      if (isPremium) ...[
+                      if (PremiumService.enabled && isPremium) ...[
                         const SizedBox(width: 6),
                         const _ProBadge(),
                       ],
@@ -135,7 +135,7 @@ class _BuilderScreenState extends State<BuilderScreen> {
                 ],
               ),
             ),
-          ] else if (isPremium) ...[
+          ] else if (PremiumService.enabled && isPremium) ...[
             const SizedBox(width: 8),
             const _ProBadge(),
           ],
@@ -543,7 +543,8 @@ class _BuilderScreenState extends State<BuilderScreen> {
                                   ),
                                 ),
                               ),
-                              if (controller.template.isPremium) ...[
+                              if (PremiumService.enabled &&
+                                  controller.template.isPremium) ...[
                                 const SizedBox(width: 4),
                                 const Icon(
                                   LucideIcons.crown,

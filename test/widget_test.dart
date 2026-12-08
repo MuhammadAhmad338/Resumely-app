@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:cv_builder_mobile/models/cv_data.dart';
 import 'package:cv_builder_mobile/models/cv_template.dart';
@@ -258,7 +259,7 @@ void main() {
     expect(find.text('Start Annual Plan (\$29.99/yr)'), findsOneWidget);
   });
 
-  testWidgets('redesigned builder fits a compact phone and shows quota badge', (
+  testWidgets('redesigned builder fits a compact phone with no upgrade UI', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 568);
@@ -274,7 +275,9 @@ void main() {
     await tester.pump();
 
     expect(find.text('Personal'), findsWidgets);
-    expect(find.byTooltip('3 free downloads left'), findsOneWidget);
+    expect(find.byTooltip('3 free downloads left'), findsNothing);
+    expect(find.text('3 left'), findsNothing);
+    expect(find.byIcon(LucideIcons.crown), findsNothing);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Coach'));

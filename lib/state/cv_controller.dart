@@ -19,7 +19,7 @@ class CvController extends ChangeNotifier {
   String coachDraft = '';
 
   // Premium state
-  bool isPremium = false;
+  bool isPremium = !PremiumService.enabled;
   SubscriptionPlan? activePlan;
   int downloadCount = 0;
 
@@ -40,7 +40,7 @@ class CvController extends ChangeNotifier {
         cvTemplates.first;
 
     // Load premium and download stats
-    isPremium = await PremiumService.isPremium();
+    isPremium = !PremiumService.enabled || await PremiumService.isPremium();
     activePlan = await PremiumService.getActivePlan();
     downloadCount = await PremiumService.getDownloadCount();
 
@@ -48,7 +48,7 @@ class CvController extends ChangeNotifier {
   }
 
   Future<void> refreshPremiumStatus() async {
-    isPremium = await PremiumService.isPremium();
+    isPremium = !PremiumService.enabled || await PremiumService.isPremium();
     activePlan = await PremiumService.getActivePlan();
     downloadCount = await PremiumService.getDownloadCount();
     notifyListeners();

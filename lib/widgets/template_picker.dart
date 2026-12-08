@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/cv_template.dart';
 import '../state/cv_controller.dart';
+import '../services/premium_service.dart';
 import 'premium_modal.dart';
 
 class TemplatePicker extends StatefulWidget {
@@ -72,7 +73,7 @@ class _TemplatePickerState extends State<TemplatePicker> {
                           'Choose your look',
                           style: theme.textTheme.headlineSmall,
                         ),
-                        if (controller.isPremium) ...[
+                        if (PremiumService.enabled && controller.isPremium) ...[
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -118,8 +119,7 @@ class _TemplatePickerState extends State<TemplatePicker> {
             children: [
               for (final cat in [
                 'All',
-                'Free',
-                'Premium',
+                if (PremiumService.enabled) ...['Free', 'Premium'],
                 'Classic',
                 'Modern',
                 'Sidebar',
@@ -273,7 +273,7 @@ class _TemplatePickerState extends State<TemplatePicker> {
                         ],
                       ),
                       // Premium badge tag
-                      if (item.isPremium)
+                      if (PremiumService.enabled && item.isPremium)
                         Positioned(
                           top: 4,
                           right: 4,

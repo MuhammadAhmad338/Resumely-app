@@ -22,6 +22,12 @@ class RevenueCatConfig {
 }
 
 class PremiumService {
+  /// Master switch for paid features. While false, the app is completely
+  /// free: RevenueCat is not started, every template is unlocked, exports
+  /// are unlimited and no upgrade/Pro UI is shown. Flip to true once the
+  /// store products and RevenueCat keys are ready.
+  static const bool enabled = false;
+
   static const _isPremiumKey = 'is_premium_user_v1';
   static const _activePlanKey = 'active_subscription_plan_v1';
   static const _downloadCountKey = 'user_download_count_v1';
@@ -31,7 +37,7 @@ class PremiumService {
 
   /// Initializes RevenueCat SDK. Safe to call on all platforms.
   static Future<void> initialize() async {
-    if (kIsWeb) return;
+    if (!enabled || kIsWeb) return;
     try {
       final apiKey = Platform.isAndroid
           ? RevenueCatConfig.googleApiKey
