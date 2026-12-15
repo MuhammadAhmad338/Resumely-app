@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../services/chat_service.dart';
+import '../services/telemetry.dart';
 import '../state/cv_controller.dart';
 
 class CoachPanel extends StatefulWidget {
@@ -50,6 +51,9 @@ class _CoachPanelState extends State<CoachPanel> {
       _input.clear();
     });
     _scrollToBottom(animated: true);
+    Telemetry.log('coach_question', {
+      'suggested': suggestion == null ? 'no' : 'yes',
+    });
     var assistantIndex = -1;
     try {
       await for (final chunk in _chat.askStream(
@@ -73,6 +77,7 @@ class _CoachPanelState extends State<CoachPanel> {
         _scrollToBottom();
       }
     } catch (error) {
+      Telemetry.log('coach_error', {'type': error.runtimeType.toString()});
       if (mounted) {
         setState(() {
           _waiting = false;

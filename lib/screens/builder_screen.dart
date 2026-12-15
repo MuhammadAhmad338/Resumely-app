@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/pdf_service.dart';
 import '../services/premium_service.dart';
+import '../services/telemetry.dart';
 import '../state/cv_controller.dart';
 import '../widgets/coach_panel.dart';
 import '../widgets/cv_preview.dart';
@@ -697,6 +698,10 @@ class _BuilderScreenState extends State<BuilderScreen> {
 
       // Record successful export
       await controller.recordExport();
+      Telemetry.log('export_cv', {
+        'method': action,
+        'template': controller.template.id,
+      });
 
       if (mounted && !controller.isPremium) {
         final left = controller.remainingDownloads;
@@ -710,7 +715,8 @@ class _BuilderScreenState extends State<BuilderScreen> {
           ),
         );
       }
-    } catch (error) {
+    } catch (error, stack) {
+      Telemetry.recordError(error, stack, reason: 'export_cv ($action)');
       if (mounted) {
         ScaffoldMessenger.of(
           context,

@@ -5,9 +5,11 @@ import 'screens/onboarding_screen.dart';
 import 'state/cv_controller.dart';
 import 'services/onboarding_service.dart';
 import 'services/premium_service.dart';
+import 'services/telemetry.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Telemetry.init();
   await PremiumService.initialize();
   final controller = CvController();
   await controller.load();
@@ -82,6 +84,7 @@ class CvBuilderApp extends StatelessWidget {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      navigatorObservers: Telemetry.navigatorObservers,
       title: 'CV Builder Tool',
       theme: ThemeData(
         colorScheme: colors,

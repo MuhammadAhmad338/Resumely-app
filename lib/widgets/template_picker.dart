@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/cv_template.dart';
 import '../state/cv_controller.dart';
 import '../services/premium_service.dart';
+import '../services/telemetry.dart';
 import 'premium_modal.dart';
 
 class TemplatePicker extends StatefulWidget {
@@ -189,6 +190,10 @@ class _TemplatePickerState extends State<TemplatePicker> {
                     return;
                   }
                   controller.selectTemplate(item);
+                  Telemetry.log('select_template', {
+                    'template': item.id,
+                    'layout': item.layout.name,
+                  });
                   Navigator.pop(context);
                 },
                 child: Container(

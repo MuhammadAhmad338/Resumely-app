@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../services/resume_import_service.dart';
+import '../services/telemetry.dart';
 import '../state/cv_controller.dart';
 
 /// "Already have a CV?" card shown at the top of the Personal step.
@@ -105,6 +106,7 @@ class ResumeImport {
     }
     if (files.isEmpty || !context.mounted) return;
     final file = files.first;
+    final fileType = (file.extension ?? 'unknown').toLowerCase();
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -140,6 +142,7 @@ class ResumeImport {
       final data = await importer.parse(bytes, file.name);
       navigator.pop();
       controller.replaceData(data);
+      Telemetry.log('import_cv', {'file_type': fileType});
       messenger.showSnackBar(
         const SnackBar(
           content: Text(
@@ -149,9 +152,12 @@ class ResumeImport {
       );
     } on ResumeImportException catch (e) {
       navigator.pop();
+      Telemetry.log('import_cv_failed', {'file_type': fileType});
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
-    } catch (_) {
+    } catch (error, stack) {
       navigator.pop();
+      Telemetry.log('import_cv_failed', {'file_type': fileType});
+      Telemetry.recordError(error, stack, reason: 'import_cv ($fileType)');
       messenger.showSnackBar(
         const SnackBar(
           content: Text(

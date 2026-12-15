@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "803691361548",
+    "project_id": "cvbuildertool-754b3",
+    "storage_bucket": "cvbuildertool-754b3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:803691361548:android:41440b73d368b0d73c0529",
+        "android_client_info": {
+          "package_name": "com.cvbuildertool.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9cswWRVHfvDL0wNmCtFkq55vcVOotE24"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
