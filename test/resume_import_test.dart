@@ -37,6 +37,8 @@ http.Response _gemini(Map<String, dynamic> extracted) => http.Response.bytes(
 );
 
 void main() {
+  setUp(() => ResumeImportService.retryDelay = Duration.zero);
+
   test('docxToText keeps paragraphs, tabs and entities', () {
     final text = ResumeImportService.docxToText(
       _docx(
@@ -99,10 +101,12 @@ void main() {
       }),
     );
 
-    final data = await service.parse(
+    final result = await service.parse(
       Uint8List.fromList(utf8.encode('%PDF-1.4 fake')),
       'Jane CV.PDF',
     );
+    final data = result.data;
+    expect(result.method, ImportMethod.ai);
 
     final parts = (sent['contents'] as List).first['parts'] as List;
     expect(parts.first['inline_data']['mime_type'], 'application/pdf');
@@ -178,12 +182,164 @@ void main() {
         return _gemini({'fullName': 'Jane Doe'});
       }),
     );
-    final data = await service.parse(
+    final data = (await service.parse(
       Uint8List.fromList(utf8.encode('Jane Doe')),
       'cv.txt',
-    );
+    )).data;
     expect(data.fullName, 'Jane Doe');
     expect(models.first, 'busy-model:generateContent');
     expect(models, hasLength(2));
+  });
+
+  test('tries lite models first by default', () async {
+    final models = <String>[];
+    final service = ResumeImportService(
+      apiKey: 'k',
+      client: MockClient((request) async {
+        models.add(request.url.pathSegments.last.split(':').first);
+        return _gemini({'fullName': 'Jane Doe'});
+      }),
+    );
+    await service.parse(Uint8List.fromList(utf8.encode('Jane')), 'cv.txt');
+    expect(models, [ResumeImportService.importModels.first]);
+    expect(models.single, contains('lite'));
+  });
+
+  test('says busy only after two full rounds of attempts', () async {
+    var calls = 0;
+    final service = ResumeImportService(
+      apiKey: 'k',
+      client: MockClient((_) async {
+        calls++;
+        return http.Response('{"error":{"message":"high demand"}}', 503);
+      }),
+    );
+    await expectLater(
+      // A photo has no on-device fallback, so the busy AI is reported.
+      service.parse(Uint8List.fromList([1, 2, 3]), 'cv.png'),
+      throwsA(
+        isA<ResumeImportException>().having(
+          (e) => e.message,
+          'message',
+          contains('busy'),
+        ),
+      ),
+    );
+    expect(calls, ResumeImportService.importModels.length * 2);
+  });
+
+  group('hybrid fallback', () {
+    const resumeText = '''
+Jane Doe
+Mobile Engineer
+jane@example.com | +44 7700 900123 | London, UK
+
+EXPERIENCE
+Mobile Engineer at Acme
+Jan 2021 - Present
+• Built the Flutter app
+
+SKILLS
+Dart, Flutter
+''';
+
+    Future<String> fakePdfText(Uint8List _) async => resumeText;
+
+    test('uses on-device reading when every AI model is busy', () async {
+      final service = ResumeImportService(
+        apiKey: 'k',
+        pdfText: fakePdfText,
+        client: MockClient(
+          (_) async => http.Response('{"error":{"message":"busy"}}', 503),
+        ),
+      );
+      final result = await service.parse(Uint8List.fromList([1]), 'cv.pdf');
+      expect(result.method, ImportMethod.basic);
+      expect(result.data.fullName, 'Jane Doe');
+      expect(result.data.email, 'jane@example.com');
+      expect(result.data.experience.single.company, 'Acme');
+      expect(result.data.skills, ['Dart', 'Flutter']);
+    });
+
+    test('uses on-device reading when offline', () async {
+      final service = ResumeImportService(
+        apiKey: 'k',
+        client: MockClient((_) async => throw http.ClientException('offline')),
+      );
+      final result = await service.parse(
+        Uint8List.fromList(utf8.encode(resumeText)),
+        'cv.txt',
+      );
+      expect(result.method, ImportMethod.basic);
+      expect(result.data.phone, '+44 7700 900123');
+    });
+
+    test('works without an AI key at all', () async {
+      final service = ResumeImportService(
+        apiKey: '',
+        client: MockClient((_) async => fail('should not call Gemini')),
+      );
+      final result = await service.parse(
+        Uint8List.fromList(utf8.encode(resumeText)),
+        'cv.txt',
+      );
+      expect(result.method, ImportMethod.basic);
+      expect(result.data.location, 'London, UK');
+    });
+
+    test('stops waiting for a slow AI and falls back', () async {
+      final service = ResumeImportService(
+        apiKey: 'k',
+        pdfText: fakePdfText,
+        aiTimeLimit: const Duration(milliseconds: 50),
+        client: MockClient((_) async {
+          await Future<void>.delayed(const Duration(seconds: 2));
+          return _gemini({'fullName': 'Too Late'});
+        }),
+      );
+      final result = await service.parse(Uint8List.fromList([1]), 'cv.pdf');
+      expect(result.method, ImportMethod.basic);
+      expect(result.data.fullName, 'Jane Doe');
+    });
+
+    test(
+      'AI result gets missing contact details from the device text',
+      () async {
+        final service = ResumeImportService(
+          apiKey: 'k',
+          pdfText: fakePdfText,
+          client: MockClient(
+            (_) async => _gemini({'fullName': 'Jane Doe', 'email': ''}),
+          ),
+        );
+        final result = await service.parse(Uint8List.fromList([1]), 'cv.pdf');
+        expect(result.method, ImportMethod.ai);
+        expect(result.data.email, 'jane@example.com');
+        expect(result.data.phone, '+44 7700 900123');
+      },
+    );
+
+    test(
+      'a scanned PDF needs the AI and explains when it is offline',
+      () async {
+        final service = ResumeImportService(
+          apiKey: 'k',
+          pdfText: (_) async => '',
+          client: MockClient(
+            (_) async => throw http.ClientException('offline'),
+          ),
+        );
+        expect(
+          () => service.parse(Uint8List.fromList([1]), 'scan.pdf'),
+          throwsA(
+            isA<ResumeImportException>().having(
+              (e) => e.message,
+              'message',
+              contains('scanned'),
+            ),
+          ),
+        );
+      },
+    );
   });
 }

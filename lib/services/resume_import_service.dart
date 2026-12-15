@@ -7,18 +7,54 @@ import 'package:http/http.dart' as http;
 
 import '../models/cv_data.dart';
 import 'chat_service.dart';
+import 'resume_text_parser.dart';
 
-/// Turns an existing resume file (PDF, Word, image or text) into [CvData]
-/// by asking Gemini to extract its contents into the app's CV structure.
+/// Reads text from a PDF on the device (see pdf_text_extractor.dart).
+typedef PdfTextReader = Future<String> Function(Uint8List bytes);
+
+/// How an import was read.
+enum ImportMethod {
+  /// Gemini sorted the resume into fields.
+  ai,
+
+  /// AI was unavailable; the on-device rule-based reader was used.
+  basic,
+}
+
+class ImportResult {
+  const ImportResult(this.data, this.method);
+  final CvData data;
+  final ImportMethod method;
+}
+
+/// Turns an existing resume file (PDF, Word, image or text) into [CvData].
+///
+/// Hybrid: the text is read on the device first. Gemini then sorts it into
+/// fields; if Gemini is busy, offline or failing, [ResumeTextParser] fills
+/// the fields instead so the import still works.
 class ResumeImportService {
-  ResumeImportService({http.Client? client, String? apiKey, String? model})
-    : _client = client ?? http.Client(),
-      _apiKey = apiKey ?? ChatService.defaultApiKey,
-      _model = model ?? ChatService.defaultModel;
+  ResumeImportService({
+    http.Client? client,
+    String? apiKey,
+    String? model,
+    this.pdfText,
+    this.aiTimeLimit = const Duration(seconds: 40),
+  }) : _client = client ?? http.Client(),
+       _apiKey = apiKey ?? ChatService.defaultApiKey,
+       _model = model ?? importModels.first;
 
   final http.Client _client;
   final String _apiKey;
   final String _model;
+
+  /// Reads PDF text on the device; without it PDFs rely on the AI only.
+  final PdfTextReader? pdfText;
+
+  /// Longest wait for the AI when an on-device fallback is available.
+  final Duration aiTimeLimit;
+
+  /// Pause before the second round of attempts (shortened in tests).
+  static Duration retryDelay = const Duration(seconds: 3);
 
   /// File types the picker offers.
   static const supportedExtensions = [
@@ -41,14 +77,19 @@ class ResumeImportService {
     'webp': 'image/webp',
   };
 
+  /// Models tried in order. Extraction is a simple task, so the fast
+  /// "lite" models go first: in practice they stay available when the
+  /// full flash models are overloaded.
+  static const importModels = [
+    'gemini-3.5-flash-lite',
+    'gemini-flash-lite-latest',
+    'gemini-3.1-flash-lite',
+    'gemini-3.7-flash',
+  ];
+
   bool get isConfigured => _apiKey.trim().isNotEmpty;
 
-  Future<CvData> parse(Uint8List bytes, String fileName) async {
-    if (!isConfigured) {
-      throw const ResumeImportException(
-        'CV import is not available in this build.',
-      );
-    }
+  Future<ImportResult> parse(Uint8List bytes, String fileName) async {
     if (bytes.isEmpty) {
       throw const ResumeImportException('That file is empty.');
     }
@@ -59,31 +100,93 @@ class ResumeImportService {
     }
 
     final ext = _extension(fileName);
-    final Map<String, dynamic> filePart;
-    if (ext == 'pdf') {
-      filePart = _inline('application/pdf', bytes);
-    } else if (_imageMimeTypes.containsKey(ext)) {
-      filePart = _inline(_imageMimeTypes[ext]!, bytes);
-    } else if (ext == 'docx') {
-      filePart = {'text': _limit(docxToText(bytes))};
-    } else if (ext == 'txt') {
-      filePart = {'text': _limit(utf8.decode(bytes, allowMalformed: true))};
-    } else {
+    final isImage = _imageMimeTypes.containsKey(ext);
+    if (!isImage && !const ['pdf', 'docx', 'txt'].contains(ext)) {
       throw const ResumeImportException(
         'Unsupported file. Please choose a PDF, Word (.docx), image or text file.',
       );
     }
 
-    final json = await _extract(filePart);
-    final data = cvDataFromExtraction(json);
-    if (_isEmpty(data)) {
+    // 1. Read the text on the device.
+    var localText = '';
+    if (ext == 'docx') {
+      localText = _limit(docxToText(bytes));
+    } else if (ext == 'txt') {
+      localText = _limit(utf8.decode(bytes, allowMalformed: true));
+    } else if (ext == 'pdf' && pdfText != null) {
+      try {
+        localText = (await pdfText!(bytes)).trim();
+        if (localText.length > _maxTextChars) {
+          localText = localText.substring(0, _maxTextChars);
+        }
+      } catch (_) {
+        localText = ''; // Damaged or protected PDF: the AI may still read it.
+      }
+    }
+    final hasFallback = localText.isNotEmpty;
+
+    // 2. Ask the AI to sort it into fields.
+    CvData? aiData;
+    var aiBusy = false;
+    if (isConfigured) {
+      final filePart = ext == 'pdf'
+          ? _inline('application/pdf', bytes)
+          : isImage
+          ? _inline(_imageMimeTypes[ext]!, bytes)
+          : {'text': localText};
+      try {
+        var request = _extract(filePart);
+        if (hasFallback) request = request.timeout(aiTimeLimit);
+        aiData = cvDataFromExtraction(await request);
+      } on ResumeImportException catch (e) {
+        aiBusy = e.busy;
+      } on TimeoutException {
+        aiBusy = true;
+      } catch (_) {
+        // Offline or unexpected error: fall back below.
+      }
+    }
+
+    if (aiData != null) {
+      if (_isEmpty(aiData)) throw _notAResume;
+      // Fill contact details the AI may have missed.
+      if (hasFallback) {
+        final contact = ResumeTextParser.contactOnly(localText);
+        if (aiData.email.isEmpty) aiData.email = contact.email;
+        if (aiData.phone.isEmpty) aiData.phone = contact.phone;
+        if (aiData.website.isEmpty) aiData.website = contact.website;
+      }
+      return ImportResult(aiData, ImportMethod.ai);
+    }
+
+    // 3. Fallback: rule-based reading on the device.
+    if (hasFallback) {
+      final data = ResumeTextParser.parse(localText);
+      if (_isEmpty(data)) throw _notAResume;
+      return ImportResult(data, ImportMethod.basic);
+    }
+
+    // 4. Nothing could read it (photo or scanned PDF without the AI).
+    if (aiBusy) {
       throw const ResumeImportException(
-        "We couldn't find any CV details in that file. "
-        'Please check it is your resume and try again.',
+        'The CV reader is busy right now. Please try again in a moment.',
+        busy: true,
       );
     }
-    return data;
+    throw ResumeImportException(
+      isImage
+          ? 'Reading a photo of a CV needs an internet connection. '
+                'Please try again when you are online, or import a PDF or Word file.'
+          : 'This PDF looks like a scanned image, which needs an internet '
+                'connection to read. Please try again when you are online, '
+                'or import a Word file.',
+    );
   }
+
+  static const _notAResume = ResumeImportException(
+    "We couldn't find any CV details in that file. "
+    'Please check it is your resume and try again.',
+  );
 
   /// Extracts plain text from a .docx (a zip containing word/document.xml).
   static String docxToText(Uint8List bytes) {
@@ -147,31 +250,32 @@ class ResumeImportService {
   }
 
   Future<Map<String, dynamic>> _extract(Map<String, dynamic> filePart) async {
-    final models = <String>{
-      _model,
-      ...ChatService.fallbackModels,
-      'gemini-2.5-flash',
-    };
-    for (final model in models) {
-      try {
-        return await _request(filePart, model);
-      } on TimeoutException {
-        // Model too slow (usually overloaded): try the next one.
-      } on GeminiApiException catch (error) {
-        final tryNext =
-            error.isTemporary ||
-            error.statusCode == 404 ||
-            error.statusCode == 429;
-        if (!tryNext) {
-          throw ResumeImportException(
-            "Couldn't read your CV right now (${error.message}).",
-          );
+    final models = <String>{_model, ...importModels};
+    // Two rounds: if every model is busy, wait briefly and try again.
+    for (var round = 0; round < 2; round++) {
+      if (round > 0) await Future<void>.delayed(retryDelay);
+      for (final model in models) {
+        try {
+          return await _request(filePart, model);
+        } on TimeoutException {
+          // Model too slow (usually overloaded): try the next one.
+        } on GeminiApiException catch (error) {
+          final tryNext =
+              error.isTemporary ||
+              error.statusCode == 404 ||
+              error.statusCode == 429;
+          if (!tryNext) {
+            throw ResumeImportException(
+              "Couldn't read your CV right now (${error.message}).",
+            );
+          }
+          // Busy, rate-limited or retired model: try the next one.
         }
-        // Temporary (busy) error: try the next model.
       }
     }
     throw const ResumeImportException(
       'The CV reader is busy right now. Please try again in a moment.',
+      busy: true,
     );
   }
 
@@ -211,7 +315,7 @@ class ResumeImportService {
             },
           }),
         )
-        .timeout(const Duration(seconds: 60));
+        .timeout(const Duration(seconds: 45));
 
     final decoded = _decodeMap(response.bodyBytes);
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -383,8 +487,11 @@ class ResumeImportService {
 }
 
 class ResumeImportException implements Exception {
-  const ResumeImportException(this.message);
+  const ResumeImportException(this.message, {this.busy = false});
   final String message;
+
+  /// True when the AI was temporarily unavailable (worth retrying later).
+  final bool busy;
 
   @override
   String toString() => message;

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../services/pdf_service.dart';
 import '../services/premium_service.dart';
+import '../services/app_updater.dart';
 import '../services/telemetry.dart';
+import 'privacy_policy_screen.dart';
 import '../state/cv_controller.dart';
 import '../widgets/coach_panel.dart';
 import '../widgets/cv_preview.dart';
@@ -18,9 +20,66 @@ class BuilderScreen extends StatefulWidget {
   State<BuilderScreen> createState() => _BuilderScreenState();
 }
 
-class _BuilderScreenState extends State<BuilderScreen> {
+class _BuilderScreenState extends State<BuilderScreen>
+    with WidgetsBindingObserver {
   EditorSection _section = EditorSection.personal;
   int _phoneTab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdate());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkForUpdate();
+  }
+
+  void _checkForUpdate({bool manual = false}) {
+    if (!mounted) return;
+    AppUpdater.check(ScaffoldMessenger.of(context), manual: manual);
+  }
+
+  void _showAbout() => showModalBottomSheet<void>(
+    context: context,
+    builder: (sheetContext) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(LucideIcons.shieldCheck),
+              title: const Text('Privacy policy'),
+              subtitle: const Text('How your data is handled'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                PrivacyPolicyScreen.open(context);
+              },
+            ),
+            if (AppUpdater.supported)
+              ListTile(
+                leading: const Icon(LucideIcons.refreshCw),
+                title: const Text('Check for updates'),
+                subtitle: const Text('Get the latest version from Google Play'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _checkForUpdate(manual: true);
+                },
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   static const _ink = Color(0xFF16152A);
   static const _muted = Color(0xFF6B6980);
@@ -201,6 +260,12 @@ class _BuilderScreenState extends State<BuilderScreen> {
               ),
             ),
           ),
+        const SizedBox(width: 8),
+        _HeaderIconButton(
+          tooltip: 'About',
+          icon: LucideIcons.info,
+          onTap: _showAbout,
+        ),
         const SizedBox(width: 8),
         if (wide)
           SizedBox(

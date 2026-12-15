@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../services/pdf_text_extractor.dart';
 import '../services/resume_import_service.dart';
 import '../services/telemetry.dart';
 import '../state/cv_controller.dart';
@@ -81,16 +82,7 @@ class ResumeImport {
   }) async {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context, rootNavigator: true);
-    final importer = service ?? ResumeImportService();
-
-    if (!importer.isConfigured) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('CV import is not available in this build.'),
-        ),
-      );
-      return;
-    }
+    final importer = service ?? ResumeImportService(pdfText: extractPdfText);
 
     final List<PlatformFile> files;
     try {
@@ -139,14 +131,21 @@ class ResumeImport {
 
     try {
       final bytes = await file.readAsBytes();
-      final data = await importer.parse(bytes, file.name);
+      final result = await importer.parse(bytes, file.name);
       navigator.pop();
-      controller.replaceData(data);
-      Telemetry.log('import_cv', {'file_type': fileType});
+      controller.replaceData(result.data);
+      Telemetry.log('import_cv', {
+        'file_type': fileType,
+        'method': result.method.name,
+      });
       messenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 6),
           content: Text(
-            'CV imported. Check each section and fix anything we missed.',
+            result.method == ImportMethod.ai
+                ? 'CV imported. Check each section and fix anything we missed.'
+                : 'CV imported with basic reading (smart reading was '
+                      'unavailable). Please check Experience and Education.',
           ),
         ),
       );
