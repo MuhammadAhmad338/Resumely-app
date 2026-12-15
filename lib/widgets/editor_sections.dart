@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/cv_data.dart';
 import '../state/cv_controller.dart';
+import 'resume_import.dart';
 
 enum EditorSection {
   personal,
@@ -55,6 +56,7 @@ class EditorSections extends StatelessWidget {
         _sectionHeader(context),
         const SizedBox(height: 24),
         if (section == EditorSection.personal) ...[
+          ImportCvCard(controller: controller),
           _field(
             'Full name',
             data.fullName,

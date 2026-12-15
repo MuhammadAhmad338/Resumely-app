@@ -369,7 +369,11 @@ class _BuilderScreenState extends State<BuilderScreen> {
       const VerticalDivider(width: 1),
       Expanded(
         flex: 5,
-        child: EditorSections(controller: widget.controller, section: _section),
+        child: EditorSections(
+          key: ValueKey(widget.controller.dataRevision),
+          controller: widget.controller,
+          section: _section,
+        ),
       ),
       const VerticalDivider(width: 1),
       Expanded(flex: 6, child: _previewPane()),
@@ -399,7 +403,7 @@ class _BuilderScreenState extends State<BuilderScreen> {
                 ),
               ),
               child: EditorSections(
-                key: ValueKey(_section),
+                key: ValueKey((_section, widget.controller.dataRevision)),
                 controller: widget.controller,
                 section: _section,
               ),

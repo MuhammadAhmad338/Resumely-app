@@ -9,22 +9,24 @@ class ChatService {
     String? proxyBaseUrl,
     String? model,
   }) : _client = client ?? http.Client(),
-       _apiKey =
-           apiKey ??
-           const String.fromEnvironment(
-             'GEMINI_API_KEY',
-             defaultValue:
-                 'AQ.Ab8RN6K2Wq5CivwfvEQZv5E71Y0qs6UIlw_WU2T02Go5k0pklw',
-           ),
-       _proxyBaseUrl =
-           proxyBaseUrl ??
-           const String.fromEnvironment('API_BASE_URL', defaultValue: ''),
-       _model =
-           model ??
-           const String.fromEnvironment(
-             'GEMINI_MODEL',
-             defaultValue: 'gemini-3.7-flash',
-           );
+       _apiKey = apiKey ?? defaultApiKey,
+       _proxyBaseUrl = proxyBaseUrl ?? defaultProxyBaseUrl,
+       _model = model ?? defaultModel;
+
+  /// Shared Gemini settings (also used by ResumeImportService).
+  static const defaultApiKey = String.fromEnvironment(
+    'GEMINI_API_KEY',
+    defaultValue: 'AQ.Ab8RN6K2Wq5CivwfvEQZv5E71Y0qs6UIlw_WU2T02Go5k0pklw',
+  );
+  static const defaultProxyBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: '',
+  );
+  static const defaultModel = String.fromEnvironment(
+    'GEMINI_MODEL',
+    defaultValue: 'gemini-3.7-flash',
+  );
+  static const fallbackModels = ['gemini-3.7-flash', 'gemini-3.5-flash-lite'];
 
   final http.Client _client;
   final String _apiKey;
@@ -58,11 +60,7 @@ class ChatService {
   }
 
   Stream<String> _askGeminiStream(String prompt, CvData cv) async* {
-    final models = <String>{
-      _model,
-      'gemini-3.7-flash',
-      'gemini-3.5-flash-lite',
-    };
+    final models = <String>{_model, ...fallbackModels};
     GeminiApiException? lastBusyError;
 
     for (final model in models) {

@@ -77,6 +77,16 @@ class CvController extends ChangeNotifier {
     _debounce = Timer(const Duration(milliseconds: 550), _save);
   }
 
+  /// Bumped whenever [data] is replaced wholesale (e.g. CV import), so
+  /// editor fields that only read their initial value get rebuilt.
+  int dataRevision = 0;
+
+  void replaceData(CvData value) {
+    data = value;
+    dataRevision++;
+    changed();
+  }
+
   void selectTemplate(CvTemplate value) {
     template = value;
     changed();
